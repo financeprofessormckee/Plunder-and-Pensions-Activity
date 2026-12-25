@@ -105,9 +105,10 @@
     return card;
   }
 
-  function el(tag, attrs = {}) {
+  function el(tag, attrs = {}, text) {
     const e = document.createElement(tag);
     for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text) e.textContent = text;
     return e;
   }
 
