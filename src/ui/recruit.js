@@ -137,9 +137,8 @@
         const share = s.poolHistory[i][key];
         const bar = el("div", { class: `pool-bar ${key}` });
         bar.style.flex = String(Math.max(0.05, share));
-        bar.style.height = "16px";
         bar.style.fontSize = "10px";
-        bar.textContent = `${(share * 100).toFixed(0)}%`;
+        bar.textContent = `${labels[key].name}: ${(share * 100).toFixed(0)}%`;
         row.appendChild(bar);
       }
       wrap.appendChild(row);
