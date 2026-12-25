@@ -612,7 +612,7 @@ test('the year-by-year table and the four charts show the campaign that was play
     i + 1, dangers[year.intensity].split(' · ')[0], nameOf(mixed[i]),
     ...['spot', 'health', 'survivor', 'pension'].map(benefit => spent(benefit)[i]),
     PP.COHORT_KEYS.map(key => `${Math.round(100 * year.poolShares[key])}%`).join(' / '),
-    year.vestingSplit.preCliff, year.vestingSplit.vested, total(year.casualties), year.totalForce,
+    year.vestingSplit.preCliff, year.vestingSplit.vested, total(year.desertions), total(year.casualties), year.totalForce,
   ].map(String)));
   reads(page, 'Recruit pool: Myrmidons / Veterans / Conscripts');
 
@@ -628,6 +628,34 @@ test('the year-by-year table and the four charts show the campaign that was play
     [danger, spent('spot'), each(year => total(year.desertions))],
     [danger, spent('health'), each(year => total(year.casualties))],
   ]);
+});
+
+test('every closed section has a heading, and the pool chart names the groups on this side', () => {
+  const page = show(PP.renderDebrief, play('HECTOR', balanced).state, { mode: 'hector' });
+  const parts = page.children[0].children;
+  const closed = parts.flatMap((part, i) => (part.tag === 'details' || /<details>/.test(part.innerHTML) ? [parts[i - 1]] : []));
+  assert.equal(closed.length, 4);
+  for (const before of closed) assert.deepEqual([before.tag, before.class], ['h2', 'visually-hidden']);
+  assert.equal(new Set(closed.map(before => before.text)).size, 4);
+  const pool = page.find('details', 'Explore the economics').children.find(panel => /poolChart/.test(panel.innerHTML));
+  assert.match(pool.innerHTML, /aria-label="[^"]*\(Princes, Royal Guards, Militia\)/);
+
+  const { state, decisions: [year] } = play('ILIUM-1', ['long-service']);
+  const yearEnd = show(PP.renderRecruit, state, {}, { lastTurnSummary: { ...year, year: 1 } }).children[0].children;
+  const at = yearEnd.findIndex(part => part.tag === 'details');
+  assert.deepEqual([yearEnd[at - 1].tag, yearEnd[at - 1].text], ['h2', 'Detailed breakdown']);
+});
+
+test('the danger help stays open when a click pinned it and focus moves on', () => {
+  document.addEventListener = () => {};
+  const page = show(PP.renderTurn, PP.initialState(), { goals, intensityHistory: ['low'] });
+  const forecast = page.children[0].children[0].querySelector('.forecast');
+  const [trigger, help] = [forecast.querySelector('button'), forecast.querySelector('#danger-help')];
+  trigger.fire('click');
+  trigger.fire('blur');
+  assert.equal(help.hidden, false);
+  trigger.fire('click');
+  assert.equal(help.hidden, true);
 });
 
 test('copying takes the whole summary, and a blocked copy opens and selects it instead', async () => {

@@ -88,7 +88,9 @@
       pinned = false;
       showHelp(false);
     }
-    trigger.addEventListener("blur", dismiss);
+    // Help opened by a click stays until a second click or Escape. Closing it on blur would
+    // move the page under the pointer, and the click that took the focus would miss.
+    trigger.addEventListener("blur", () => { if (!pinned) dismiss(); });
     function escapeHelp(e) {
       if (e.key === "Escape") dismiss();
     }

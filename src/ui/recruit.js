@@ -30,6 +30,9 @@
       <p>${poolObservation(s.poolHistory, labels)}</p>
     `;
     wrap.appendChild(header);
+    const detailsHeading = el("h2", { class: "visually-hidden" });
+    detailsHeading.textContent = "Detailed breakdown";
+    wrap.appendChild(detailsHeading);
     const details = el("details", { class: "panel" });
     details.innerHTML = `
       <summary>View detailed breakdown</summary>

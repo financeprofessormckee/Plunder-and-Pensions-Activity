@@ -2,7 +2,7 @@
 
 **Product:** Plunder & Pensions: An Employee Benefits Simulation at the Gates of Troy (interactive teaching webtool)
 **Version / files:** `index.html`, `styles.css`, `src/*.js`, `src/ui/*.js`, `assets/`
-**Report date:** 2026-12-18 (first audit 2026-07-09)
+**Report date:** 2026-12-25 (first audit 2026-07-09)
 **Evaluator:** Eric McKee, Paul and Virginia Engler College of Business, West Texas A&M University
 **Standards evaluated:**
 - **WCAG 2.2 Level AA** (primary; the current W3C Recommendation)
@@ -31,16 +31,16 @@ Status values: **Supports** = meets the criterion · **Partially Supports** = me
 | 1.1.1 | Non-text Content | A | Supports | University seal has descriptive `alt`; the four Chart.js debrief canvases carry `role="img"` with descriptive `aria-label`s. Each sits between explanatory prose and points to the Year-by-year data table, which lists every plotted value. When Chart.js is unavailable, each canvas is replaced with a sentence pointing to that table. |
 | 1.3.1 | Info and Relationships | A | Supports | Landmarks (`header[role=banner]`, `main#screen`, `footer`); each screen uses `h2`/`h3` structure; the seed field has an explicit `<label>`; the benefit chooser is a native `fieldset`/radio group and every option prints its amounts and tiers. |
 | 1.3.5 | Identify Input Purpose | AA | Not Applicable | No fields collect personal user information; inputs are benefit-package radio buttons and a game-seed text field. |
-| 1.4.1 | Use of Color | A | Supports | Campaign intensity is shown as a labelled chip ("Low/Med/High/Siege"), package tiers are written as text as well as styled, and recruit-pool/history bars print the cohort name and percentage as text. |
-| 1.4.3 | Contrast (Minimum) | AA | Supports | All text pairs computed ≥ 4.5:1. The one failure — white labels on the amber "youth" recruit bar (2.79:1) — was fixed by darkening that bar to `#96611a` (**5.02:1**). Lowest remaining: muted text `#6e655a` on the page background = **5.16:1**. See Appendix A. |
+| 1.4.1 | Use of Color | A | Supports | Campaign intensity is shown as a labelled chip (for example "Skirmishes · Danger 1 of 4"), package tiers are written as text as well as styled, and recruit-pool/history bars print the cohort name and percentage as text. |
+| 1.4.3 | Contrast (Minimum) | AA | Supports | All text pairs computed ≥ 4.5:1. The one failure — white labels on the amber "youth" recruit bar (2.79:1) — was fixed by darkening that bar to `#96611a` (**5.02:1**). Lowest remaining: the white label on the conscripts recruit bar = **4.67:1**. See Appendix A. |
 | 1.4.4 | Resize Text | AA | Supports | Fully fluid layout; `px`/`rem` type in a max-width column; grids collapse at ≤720px. No loss of content at 200% zoom. |
-| 1.4.10 | Reflow | AA | Supports | All multi-column grids collapse to one column on narrow screens; charts are `max-width:100%`; no horizontal page scroll at 320 CSS px. |
+| 1.4.10 | Reflow | AA | Supports | All multi-column grids collapse to one column on narrow screens; charts are `max-width:100%` and taller below 480 px so their legends fit; no horizontal page scroll at 320 CSS px. |
 | 1.4.11 | Non-text Contrast | AA | Supports | The focus ring uses `--accent` (**7.0:1** vs the page); intensity chips, selected-package borders, cohort meters, and recruit bars pair color with text so no state rests on a graphic alone. See Appendix A. |
 | 2.1.1 | Keyboard | A | Supports | All controls are native (`button`, radio `input`, text `input`); the benefit selector uses one radio group, so standard Tab and arrow-key radio navigation applies. |
 | 2.1.2 | No Keyboard Trap | A | Supports | Standard tab order; nothing captures focus. |
 | 2.4.1 | Bypass Blocks | A | Supports | The `<main id="screen">` landmark **and** a "Skip to main content" link (first focusable element, revealed on focus) targeting `#screen`. |
 | 2.4.3 | Focus Order | A | Supports | Each screen swap moves focus to the freshly rendered `<main>`, so keyboard/AT users follow the transition rather than being stranded on removed controls. |
-| 2.4.6 | Headings and Labels | AA | Supports | Each screen and panel has descriptive headings; the benefit selector has a legend and every package has a visible name, description, tier, and Talent allocation. |
+| 2.4.6 | Headings and Labels | AA | Supports | Each screen and panel has descriptive headings, including a visually hidden heading before each closed section of the recap and the year-end screen; the benefit selector has a legend and every package has a visible name, description, tier, and Talent allocation. |
 | 2.4.7 | Focus Visible | AA | Supports | Added `:focus-visible { outline: 3px solid var(--accent) }`; previously the tool relied on the browser default only. |
 | 3.1.1 | Language of Page | A | Supports | `<html lang="en">`. |
 | 3.2.1 / 3.2.2 | On Focus / On Input | A | Supports | Selecting a package changes only the radio group's checked state; screens advance only on explicit "End Turn"/"Begin Year"/button activation. |
@@ -77,6 +77,7 @@ Status values: **Supports** = meets the criterion · **Partially Supports** = me
 5. **Charts (1.1.1).** Gave the three debrief Chart.js canvases `role="img"` with descriptive `aria-label`s (backed by adjacent explanatory prose).
 6. **Focus order (2.4.3).** Moved focus into the freshly rendered `<main>` on every screen transition.
 7. **Chart data (1.1.1 / 1.3.1), 2026-12-16.** Added a Year-by-year data table with every plotted value, and replaced the developer-console chart fallback with a pointer to that table.
+8. **Headings, chart data and reflow (1.3.1 / 1.1.1 / 1.4.10), 2026-12-25.** Restored a heading for each closed section, added total desertions to the data table, named the recruit groups by side in the chart description, and made the charts taller on narrow phones.
 
 ---
 
@@ -98,7 +99,6 @@ The U.S. Department of Justice's April 2024 final rule under **ADA Title II** ad
 | Intensity chip — siege | `#4a1306` | `#d8b1a3` | 7.74 | Pass |
 | "Good" stat (recruits) | `#2c6e3a` | `#fffefa` | 6.12 | Pass |
 | "Bad" stat (casualties) | `#a8351a` | `#fffefa` | 6.53 | Pass |
-| Completion code | `#8a3a1f` | `#fff8da` | 7.28 | Pass |
 | Recruit bar label — youth (darkened) | `#fffaf0` | `#96611a` | 5.02 | Pass |
 | Recruit bar label — veterans | `#fffaf0` | `#8a3a1f` | 7.46 | Pass |
 | Recruit bar label — conscripts | `#fffaf0` | `#5e7a3a` | 4.67 | Pass |

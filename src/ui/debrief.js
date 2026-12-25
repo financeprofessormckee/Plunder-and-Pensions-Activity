@@ -67,7 +67,7 @@
     sortingPanel.innerHTML = `
       <h2>Concept II — Self-Selection</h2>
       <p>Your benefit menu changed who showed up to enlist each year. The pool below moves with your choices:</p>
-      <canvas id="poolChart" height="160" role="img" aria-label="Stacked chart of the recruit-pool composition (youth, veterans, conscripts) over the nine decision years, shifting with your benefit choices. The relationship is described in the surrounding text. Exact values are in the year-by-year table below."></canvas>
+      <canvas id="poolChart" height="160" role="img" aria-label="Stacked chart of the recruit-pool composition (${COHORT_KEYS.map(key => COHORT_LABELS[s.mode][key].name).join(", ")}) over the nine decision years, shifting with your benefit choices. The relationship is described in the surrounding text. Exact values are in the year-by-year table below."></canvas>
       <p class="event-line">If you spent heavily on survivor benefits, you drew conscripts. Heavy on health and pension, you drew veterans. Heavy on spot bonuses, you drew youth — who are cheaper to attract but more fragile in battle.</p>
     `;
 
@@ -111,7 +111,13 @@
       <textarea id="results-summary" class="summary-box" readonly rows="8"
         aria-label="Results summary"></textarea>
     `;
-    wrap.append(scorePanel, economics, dataTablePanel(s), preview);
+    // Each closed section gets a heading, so screen-reader users can jump to it.
+    const heading = text => el("h2", { class: "visually-hidden" }, text);
+    wrap.append(
+      heading("Your benefit decisions"), scorePanel,
+      heading("The economics"), economics,
+      heading("Year-by-year data"), dataTablePanel(s),
+      heading("Canvas submission preview"), preview);
     root.appendChild(wrap);
 
     const summaryBox = preview.querySelector("#results-summary");
@@ -347,6 +353,11 @@
     ].join("\n");
   }
 
+  // On a narrow phone the legend needs a taller chart. Elsewhere the canvas's own size decides.
+  function chartShape() {
+    return window.innerWidth < 480 ? 1.2 : null;
+  }
+
   function drawCliffChart(Chart, s) {
     const labels = s.desertionHistory.map((_, i) => `Y${i + 1}`);
     const preCliffDesertions = s.vestingHistory.map(v => v.preCliff);
@@ -369,6 +380,7 @@
       },
       options: {
         responsive: true,
+        aspectRatio: chartShape(),
         scales: {
           y:  { position: "left",  title: { display: true, text: "Desertions" } },
           y1: { position: "right", title: { display: true, text: "Pension spend" }, grid: { display: false } },
@@ -392,6 +404,7 @@
       },
       options: {
         responsive: true,
+        aspectRatio: chartShape(),
         scales: {
           x: { stacked: true },
           y: { stacked: true, max: 100, title: { display: true, text: "% of recruit pool" } },
@@ -420,6 +433,7 @@
       },
       options: {
         responsive: true,
+        aspectRatio: chartShape(),
         scales: {
           y:  { position: "left",  min: 0, max: 4, title: { display: true, text: "Intensity" } },
           y1: { position: "right", title: { display: true, text: "Spot Talents" }, grid: { display: false } },
@@ -449,6 +463,7 @@
       },
       options: {
         responsive: true,
+        aspectRatio: chartShape(),
         scales: {
           y:  { position: "left", min: 0, max: 4, title: { display: true, text: "Intensity" } },
           y1: { position: "right", title: { display: true, text: "Talents / Casualties" }, grid: { display: false } },
@@ -495,6 +510,7 @@
                 <th scope="col">Recruit pool: ${cl.youth.name} / ${cl.veterans.name} / ${cl.conscripts.name}</th>
                 <th scope="col">Desertions before vesting</th>
                 <th scope="col">Desertions after vesting</th>
+                <th scope="col">Desertions, total</th>
                 <th scope="col">Casualties</th>
                 <th scope="col">Force at year end</th>
               </tr>
@@ -517,7 +533,7 @@
         pkg ? pkg.name : "Unknown package",
         n0(sp.spot), n0(sp.health), n0(sp.survivor), n0(sp.pension),
         `${pct(pool.youth)} / ${pct(pool.veterans)} / ${pct(pool.conscripts)}`,
-        n0(vest.preCliff), n0(vest.vested),
+        n0(vest.preCliff), n0(vest.vested), n0(sum(s.desertionHistory[i])),
         n0(sum(s.casualtyHistory[i])),
         n0(sum(s.headcountHistory[i])),
       ]) {
