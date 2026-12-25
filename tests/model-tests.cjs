@@ -64,6 +64,24 @@ test('accrued land grants discourage desertion until the five-year vesting cliff
   }
 });
 
+test('recruits spend their first full year in Year 1 and vest in Year 5', () => {
+  const { state, decisions } = play('ILIUM-1', ['long-service']);
+  const recruits = Object.values(decisions[0].recruits).reduce((sum, n) => sum + n, 0);
+  const serving = year => state.cohorts.reduce((sum, c) => sum + c.buckets[year - 1].count, 0);
+  assert.equal(serving(1), recruits);
+  assert.equal(serving(2), decisions[0].totalForce - recruits);
+});
+
+test('the yearly HR benchmark covers the same years as the player', () => {
+  const state = PP.freshState({ seed: 'ILIUM-1' });
+  for (const pace of state.goals.hrPace) {
+    PP.prerollIntensity(state);
+    PP.resolveTurn(state, PP.benefitPackageById('balanced-compact').spend);
+    assert.deepEqual(PP.workforceRates(state), pace);
+  }
+  assert.equal(state.finished, true);
+});
+
 test('nine Balanced Compact years match HR but fall short of the military target', () => {
   for (const seed of ['ILIUM-1', 'TEST-2']) {
     const { state, decisions } = play(seed, balanced);
@@ -117,7 +135,10 @@ test('reaching the loot target exactly wins the mission even with a Mixed HR rev
 });
 
 test('matching the casualty rate does not earn Mixed when desertions and total losses are worse', () => {
-  const { state } = play('ILIUM-1', mixed);
+  const { state } = play('ILIUM-1', [
+    'families-first', 'balanced-compact', 'veteran-compact', 'families-first', 'balanced-compact',
+    'balanced-compact', 'balanced-compact', 'long-service', 'ready-force',
+  ]);
   const { goals, hr } = state;
   assert.ok(hr.lost > goals.lost);
   assert.ok(hr.quits > goals.quits);
@@ -325,9 +346,9 @@ test('the HR rating compares the rates as shown, and a tie does not count as bet
   }
 });
 
-test('the loot target is half a percent above the all-Balanced force, and reaching it exactly is enough', () => {
+test('the loot target is 1.5 percent above the all-Balanced force, and reaching it exactly is enough', () => {
   const { state } = play('HECTOR', balanced);
-  assert.equal(state.goals.loot, Math.round(state.loot * 1.005));
+  assert.equal(state.goals.loot, Math.round(state.loot * 1.015));
   const shown = Math.round(finish().loot);
   assert.equal(finish({ loot: shown }).victory, true);
   assert.equal(finish({ loot: shown + 1 }).victory, false);
@@ -436,6 +457,7 @@ test('nine years played with the buttons match the model, and a replay starts af
 // The remaining tests use campaigns with made-up results, so retuning the model does not affect them.
 const goals = {
   loot: 1000, balancedPace: [100, 200, 300, 400, 500, 600, 700, 800, 990], lost: 12, quits: 4, losses: 9,
+  hrPace: [{ lost: 7, quits: 2, losses: 5 }],
 };
 
 test('the yearly screen shows the forecast, the results so far and what each group holds', () => {
@@ -451,10 +473,10 @@ test('the yearly screen shows the forecast, the results so far and what each gro
   reads(page, 'Year 2 Calchas foresees Major Engagement · Danger 3 of 4',
     'Earn at least 1000 loot and finish with 100 or more soldiers. Now · 100 loot · 370 soldiers',
     // 145 and 40 of the 1,157 who started a year, and 105 of the 1,117 who stayed
-    'So far All-Balanced force Soldiers lost 12.53% 12.00% Desertions 3.46% 4.00% Casualties 9.40% 9.00%',
-    'want gold now. Headcount 200 Avg accrued pension 0.0 T Tenure mix T1:200 Veterans',
+    'So far All-Balanced force so far Soldiers lost 12.53% 7.00% Desertions 3.46% 2.00% Casualties 9.40% 5.00%',
+    'want gold now. Headcount 200 Avg accrued pension 0.0 T Soldiers by year of service Year 1: 200 Veterans',
     // (10 x 0 + 6 x 2 + 3 x 4 + 1 x 6) / 20
-    'want pensions. Headcount 20 Avg accrued pension 1.5 T Tenure mix T1:10 T4:6 T5+:4 Conscripts');
+    'want pensions. Headcount 20 Avg accrued pension 1.5 T Soldiers by year of service Year 1: 10 · Year 4: 6 · Year 5+: 4 Conscripts');
   const card = page.find('label', 'Veteran Compact');
   assert.match(card.text, /Bonus Medium 200 Talents .* High 350 Talents .* Low 100 Talents .* High 350 Talents$/);
   assert.match(card.innerHTML, /\schecked\s/);

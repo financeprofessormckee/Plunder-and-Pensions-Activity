@@ -27,19 +27,20 @@
   // The loot target sits just above choosing Balanced Compact every year in
   // the same campaign. Accepting the default loses; a coherent plan (land
   // grants while it's quiet, pay and healers at peak danger) clears it.
-  // balancedPace records that force's running loot so each year-end screen
-  // can say whether the player is ahead of it.
-  const GOAL_MARGIN = 1.005;
+  // balancedPace and hrPace record that force's running loot and HR rates, so
+  // each year's screens compare the player with the same year.
+  const GOAL_MARGIN = 1.015;
 
   function campaignGoals(seed) {
     const run = initialState({ seed });
-    const balancedPace = [];
+    const balancedPace = [], hrPace = [];
     while (!run.finished) {
       prerollIntensity(run);
       resolveTurn(run, benefitPackageById("balanced-compact").spend);
       balancedPace.push(Math.round(run.loot));
+      hrPace.push(rates(run));
     }
-    return { loot: Math.round(run.loot * GOAL_MARGIN), balancedPace, ...rates(run) };
+    return { loot: Math.round(run.loot * GOAL_MARGIN), balancedPace, hrPace, ...rates(run) };
   }
 
   function freshState(options) {
@@ -84,6 +85,8 @@
     const casualties = applyCasualties(state, spend, intensityF);
     const lootGained = computeLoot(state, intensityF);
     const poolShares = computePoolShares(state, spend);
+    // Age first, so this year's recruits start next year in their first year.
+    ageTenure(state);
     const recruits = applyRecruits(state, poolShares);
 
     const N_after = totalHeadcount(state);
@@ -95,8 +98,6 @@
         }
       }
     }
-
-    ageTenure(state);
 
     state.loot += lootGained;
     state.totalDesertions += sumObj(desertions);

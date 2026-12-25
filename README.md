@@ -11,7 +11,7 @@ The game supports a unit on **employee benefits and compensation design**. It wo
 ### What students learn
 
 * **Self-selection.** Each package draws a different recruit pool. Bonuses attract young soldiers who want pay now, healers and land grants attract veterans, and survivor stipends attract soldiers with families.
-* **Vesting cliffs.** Land grants pay only after five years of a soldier's own service. Unvested soldiers rarely desert; once a soldier vests, that lock-in is gone.
+* **Vesting cliffs.** Land grants pay only once a soldier reaches a fifth year of service. Unvested soldiers rarely desert; once a soldier vests, that lock-in is gone.
 * **Compensating differentials.** Dangerous years raise the pay soldiers need to stay. Spot bonuses offset quitting, while medical care separately reduces casualties.
 
 ### Two ways to succeed

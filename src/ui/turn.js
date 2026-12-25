@@ -17,10 +17,12 @@
     const intensity = s.intensityHistory[s.turn - 1];
     const rates = PP.workforceRates(s);
     const rank = ["low", "med", "high", "siege"].indexOf(intensity) + 1;
+    // After Year 1, set both forces side by side over the same years.
+    const balancedForce = s.turn > 1 ? s.goals.hrPace[s.turn - 2] : s.goals;
     const goalRow = (label, key) => `
       <tr><th scope="row">${label}</th>
       ${s.turn > 1 ? `<td>${rates[key].toFixed(2)}%</td>` : ""}
-      <td>${s.goals[key].toFixed(2)}%</td></tr>`;
+      <td>${balancedForce[key].toFixed(2)}%</td></tr>`;
 
     const wrap = el("div");
 
@@ -37,7 +39,7 @@
           Higher danger means more loot per soldier, but more casualties and more pressure to quit.
           At Danger 3–4 you need both extra pay, so soldiers stay, and healers, so they live.
           In a quiet year extra pay is wasted, because there's little danger to pay for.
-          Land grants keep soldiers from quitting until they've served five years, so fund them in quiet years.
+          Land grants keep soldiers from quitting until their fifth year of service, so fund them in quiet years.
         </div>
       </div>
       <p class="event-line">${intensityFlavor(intensity, s.mode)}</p>
@@ -51,13 +53,14 @@
           <h3>HR goals</h3>
           <p>For a <strong>Strong</strong> review, lose fewer soldiers than the all-Balanced force. Lower is better.</p>
           <table><thead><tr><th scope="col">Annual rate</th>${s.turn > 1 ? '<th scope="col">So far</th>' : ""}
-          <th scope="col">All-Balanced force</th></tr></thead><tbody>
+          <th scope="col">All-Balanced force${s.turn > 1 ? " so far" : ", all 9 years"}</th></tr></thead><tbody>
           ${goalRow("Soldiers lost", "lost")}${goalRow("Desertions", "quits")}${goalRow("Casualties", "losses")}</tbody></table>
           <details><summary>How HR scores your campaign</summary>
             The comparison force chose Balanced Compact every year in this same campaign.
             Soldiers lost counts desertions and casualties together, against each year's starting force.
             Desertions and casualties show where the losses came from, since most packages cut one and raise the other.
-            Rates so far include all years played and can change as fighting intensifies.
+            Rates so far cover the same years for both forces and can change as fighting intensifies.
+            The review compares the two forces after Year 9.
             Lose the same share for At benchmark. Lose more but beat one of the two rates for Mixed, or neither for Needs improvement.
           </details>
         </div>
@@ -146,7 +149,7 @@
         <div class="cohort-bar"><span style="width:${pct(head, 400)}%"></span></div>
         <div class="cohort-stat"><span>Avg accrued pension</span><strong>${avgAccrued.toFixed(1)} T</strong></div>
         <div class="cohort-bar pension"><span style="width:${pct(avgAccrued, 30)}%"></span></div>
-        <div class="cohort-stat" style="font-size:11px;color:var(--muted);"><span>Tenure mix</span><span>${tenureMix}</span></div>
+        <div class="cohort-stat" style="font-size:11px;color:var(--muted);"><span>Soldiers by year of service</span><span>${tenureMix}</span></div>
       `;
       cgrid.appendChild(card);
     }
@@ -203,11 +206,11 @@
     let plus = 0;
     for (const b of cohort.buckets) {
       if (b.count <= 0) continue;
-      if (b.tenure < 5) parts.push(`T${b.tenure}:${b.count}`);
+      if (b.tenure < 5) parts.push(`Year ${b.tenure}: ${b.count}`);
       else plus += b.count;
     }
-    if (plus > 0) parts.push(`T5+:${plus}`);
-    return parts.join("  ") || "—";
+    if (plus > 0) parts.push(`Year 5+: ${plus}`);
+    return parts.join(" · ") || "—";
   }
 
   function pct(v, max) {
