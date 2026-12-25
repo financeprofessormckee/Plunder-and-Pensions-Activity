@@ -58,7 +58,8 @@
   function makeInitialBuckets(cohortKey) {
     const start = { youth: 200, veterans: 150, conscripts: 150 }[cohortKey];
     const buckets = [];
-    for (let t = 1; t <= TURNS; t++) {
+    // One bucket past the last turn, so aging after year nine keeps the original force.
+    for (let t = 1; t <= TURNS + 1; t++) {
       buckets.push({ tenure: t, count: t === 1 ? start : 0, accrued: 0 });
     }
     return buckets;

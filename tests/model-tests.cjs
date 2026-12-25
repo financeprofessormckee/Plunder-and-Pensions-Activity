@@ -82,6 +82,19 @@ test('nine Balanced Compact years match HR but fall short of the military target
   }
 });
 
+test('every year ends with the soldiers who stayed, survived or enlisted', () => {
+  const total = counts => Object.values(counts).reduce((sum, n) => sum + n, 0);
+  for (const packages of [balanced, mixed]) {
+    const { state, decisions } = play('ILIUM-1', packages);
+    let force = 500;
+    decisions.forEach((year, i) => {
+      force += total(year.recruits) - total(year.desertions) - total(year.casualties);
+      assert.equal(year.totalForce, force, `year ${i + 1}`);
+    });
+    assert.equal(PP.totalHeadcount(state), force);
+  }
+});
+
 test('winning the HR comparison does not imply a military win', () => {
   const { state } = play('ILIUM-1', Array(9).fill('families-first'));
   assert.ok(state.hr.lost < state.goals.lost);
