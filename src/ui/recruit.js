@@ -34,13 +34,13 @@
     details.innerHTML = `
       <summary>View detailed breakdown</summary>
       <p>Loot so far · ${Math.round(s.loot)} of ${s.goals.loot} Talents</p>
-      <p class="event-line">Risk raised quit pressure by ${Math.round(100 * summary.quitPressure)} percentage points.
-        Bonuses, family stipends and unvested pensions offset it differently for each group.
+      <p class="event-line">Combat risk made soldiers ${Math.round(100 * summary.quitPressure)} percentage points more likely to desert.
+        Bonuses, family stipends and unvested pensions offset it differently for each group of soldiers.
         Medical care reduced the risk of casualties.</p>
     `;
 
     const breakdown = el("div", { class: "panel" });
-    breakdown.innerHTML = `<h2>What happened to your people</h2>`;
+    breakdown.innerHTML = `<h2>What happened to your army</h2>`;
     const cgrid = el("div", { class: "grid-3" });
     for (const key of COHORT_KEYS) {
       const card = el("div", { class: "cohort" });
@@ -119,7 +119,7 @@
       const leaders = shares.filter(group => group.now === now);
       return leaders.length > 1
         ? `The largest groups in your recruit pool tied at ${now}% each (${leaders.map(g => g.name).join(", ")}).`
-        : `${name} made up ${now}% of your recruit pool, the largest share.`;
+        : `${name} were the largest share of your recruit pool at ${now}%.`;
     }
     if (!shift) return "Your recruit pool kept the same mix as last year, rounded to whole percentages.";
     return `${name} accounted for ${now}% of your recruit pool, ${now > then ? "up" : "down"} from ${then}% last year.`;

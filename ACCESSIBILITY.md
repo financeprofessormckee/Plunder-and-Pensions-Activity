@@ -2,7 +2,7 @@
 
 **Product:** Plunder & Pensions: An Employee Benefits Simulation at the Gates of Troy (interactive teaching webtool)
 **Version / files:** `index.html`, `styles.css`, `src/*.js`, `src/ui/*.js`, `assets/`
-**Report date:** 2026-12-16 (first audit 2026-07-09)
+**Report date:** 2026-12-18 (first audit 2026-07-09)
 **Evaluator:** Eric McKee, Paul and Virginia Engler College of Business, West Texas A&M University
 **Standards evaluated:**
 - **WCAG 2.2 Level AA** (primary; the current W3C Recommendation)
@@ -12,9 +12,9 @@
 - Manual source-code review of all HTML/CSS/JS (including the JS-rendered `intro`, `turn`, `recruit`, and `debrief` screens) against the W3C WCAG 2.1 and 2.2 Recommendations.
 - Live browser walkthrough of the full flow (choose side → nine benefit-package turns → recruit recaps → Year-10 debrief), driving the native radio-group package selector by keyboard (Tab, arrow keys) and confirming focus and `aria-live` behavior against the rendered accessibility tree, not source review alone.
 - Programmatic contrast-ratio calculation (WCAG relative-luminance formula) for every text/background and non-text/background pair.
-- Screen-reader semantics review of the rendered accessibility tree (landmarks, the fieldset/radio-group package selector, `role="img"` Chart.js canvases, the `role="status"` turn indicator, the polite package-selection live region, and focus movement across screens).
+- Screen-reader semantics review of the rendered accessibility tree (landmarks, the fieldset/radio-group package selector, `role="img"` Chart.js canvases, the `role="status"` turn indicator, and focus movement across screens).
 
-- Live keyboard checks at 360, 390, 1024 and 1280 CSS px: Tab reaches the package radio group as one stop and then End Turn; arrow keys change the selection and update the polite confirmation without moving focus; focus and scroll return to the top of each new screen; no page-level horizontal scroll at 360 px; the year-by-year data table scrolls within its own region; with Chart.js blocked, a run still reaches the summary.
+- Live keyboard checks at 360, 390, 1024 and 1280 CSS px: Tab reaches the package radio group as one stop and then End Turn; arrow keys change the selection, which the radio group announces as its checked state, without moving focus; focus and scroll return to the top of each new screen; no page-level horizontal scroll at 360 px; the year-by-year data table scrolls within its own region; with Chart.js blocked, a run still reaches the summary.
 
 **Conformance result:** The webtool **conforms to WCAG 2.2 Level AA** and **conforms to WCAG 2.1 Level AA** (including 4.1.1 Parsing).
 
@@ -43,11 +43,11 @@ Status values: **Supports** = meets the criterion · **Partially Supports** = me
 | 2.4.6 | Headings and Labels | AA | Supports | Each screen and panel has descriptive headings; the benefit selector has a legend and every package has a visible name, description, tier, and Talent allocation. |
 | 2.4.7 | Focus Visible | AA | Supports | Added `:focus-visible { outline: 3px solid var(--accent) }`; previously the tool relied on the browser default only. |
 | 3.1.1 | Language of Page | A | Supports | `<html lang="en">`. |
-| 3.2.1 / 3.2.2 | On Focus / On Input | A | Supports | Selecting a package updates only the polite confirmation message; screens advance only on explicit "End Turn"/"Begin Year"/button activation. |
-| 3.3.1 / 3.3.2 | Error Identification / Labels or Instructions | A | Supports | Every package commits exactly 1,000 Talents, eliminating over-budget input; the package legend and selection message state the control's purpose and result, and the seed field is labelled with a default value. |
+| 3.2.1 / 3.2.2 | On Focus / On Input | A | Supports | Selecting a package changes only the radio group's checked state; screens advance only on explicit "End Turn"/"Begin Year"/button activation. |
+| 3.3.1 / 3.3.2 | Error Identification / Labels or Instructions | A | Supports | Every package commits exactly 1,000 Talents, eliminating over-budget input; the package legend and the checked radio state give the control's purpose and result, and the seed field is labelled with a default value. |
 | 4.1.1 | Parsing | A | Supports | Valid HTML5, unique `id`s, well-formed nesting. Per the W3C 2.1 erratum this SC "should be considered as always satisfied for any content using HTML or XML." Retained here because WCAG 2.1 includes it. |
 | 4.1.2 | Name, Role, Value | A | Supports | Native radio controls expose name, role, and checked state; every visible package also states its four allocations and tiers. Debrief charts expose `role="img"` names. |
-| 4.1.3 | Status Messages | AA | Supports | The top-bar turn indicator is `role="status" aria-live="polite"`; the selected-package confirmation and the debrief's "Copied" confirmation are `aria-live="polite"` regions. |
+| 4.1.3 | Status Messages | AA | Supports | The top-bar turn indicator is `role="status" aria-live="polite"`, and the debrief's "Copied" confirmation is an `aria-live="polite"` region. The chosen package is conveyed by the native radio group's checked state. |
 
 ---
 
@@ -73,7 +73,7 @@ Status values: **Supports** = meets the criterion · **Partially Supports** = me
 1. **Contrast (1.4.3).** Darkened the amber "youth" recruit bar from `#c98b3b` to `#96611a` so its white label meets 4.5:1.
 2. **Bypass blocks + focus visible (2.4.1 / 2.4.7).** Added a "Skip to main content" link and a `:focus-visible` accent ring; added `.visually-hidden` helper.
 3. **Benefit-package semantics (1.3.1 / 4.1.2).** Replaced sliders with a labelled native radio group. Every package visibly states its benefit tiers and Talent amounts.
-4. **Status messages (4.1.3).** Made the top-bar turn indicator `role="status" aria-live="polite"` and the selected-package confirmation an `aria-live` region.
+4. **Status messages (4.1.3).** Made the top-bar turn indicator `role="status" aria-live="polite"`.
 5. **Charts (1.1.1).** Gave the three debrief Chart.js canvases `role="img"` with descriptive `aria-label`s (backed by adjacent explanatory prose).
 6. **Focus order (2.4.3).** Moved focus into the freshly rendered `<main>` on every screen transition.
 7. **Chart data (1.1.1 / 1.3.1), 2026-12-16.** Added a Year-by-year data table with every plotted value, and replaced the developer-console chart fallback with a pointer to that table.

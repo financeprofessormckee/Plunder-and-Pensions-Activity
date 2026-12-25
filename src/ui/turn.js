@@ -42,7 +42,7 @@
           Land grants keep soldiers from quitting until their fifth year of service, so fund them in quiet years.
         </div>
       </div>
-      <p class="event-line">${intensityFlavor(intensity, s.mode)}</p>
+      <p class="event-line">${intensityFlavor(s, intensity)}</p>
       <div class="grid-2 goals">
         <div>
           <h3>Military mission</h3>
@@ -97,7 +97,7 @@
     const leversPanel = el("div", { class: "panel" });
     leversPanel.innerHTML = `
       <h2>Benefit Menu — Year ${s.turn}</h2>
-      <p class="event-line">Choose one complete ${ANNUAL_BUDGET.toLocaleString("en-US")}-Talent benefit package. You can change plans as the campaign changes.</p>
+      <p class="event-line">Choose one complete ${ANNUAL_BUDGET.toLocaleString("en-US")}-Talent benefit package. You can change plans each year.</p>
     `;
     const choices = el("fieldset", { class: "package-choices" });
     choices.innerHTML = `<legend>Choose this year's benefit package</legend>`;
@@ -120,15 +120,11 @@
       const input = choice.querySelector("input");
       input.addEventListener("change", () => {
         selectedPackage = pkg;
-        selectionStatus.textContent = `${pkg.name} selected: all ${ANNUAL_BUDGET} Talents are committed.`;
         endBtn.disabled = false;
       });
       choices.appendChild(choice);
     }
     leversPanel.appendChild(choices);
-    const selectionStatus = el("p", { class: "package-selection", "aria-live": "polite" },
-      `${selectedPackage.name} selected: all ${ANNUAL_BUDGET} Talents are committed.`);
-    leversPanel.appendChild(selectionStatus);
     wrap.appendChild(leversPanel);
 
     const cohortPanel = el("div", { class: "panel" });
@@ -157,7 +153,6 @@
     wrap.appendChild(cohortPanel);
 
     const actions = el("div", { class: "row-actions" });
-    // Budget over/under is a status message — announce changes politely (WCAG 4.1.3).
     const endBtn = el("button");
     endBtn.textContent = "End Turn ▶";
     endBtn.disabled = !selectedPackage;
@@ -180,20 +175,56 @@
 
   }
 
-  function intensityFlavor(intensity, mode) {
+  // Each danger level has up to three lines. A line repeats only after the
+  // others at that level have shown in this campaign.
+  function intensityFlavor(s, intensity) {
     const ody = {
-      low:   "A quiet year of patrols and chariot drill. The Trojans stay behind their walls.",
-      med:   "The armies clash along the river. Patroclus is restless.",
-      high:  "Open battle on the plain. Achilles has stopped sulking, mostly.",
-      siege: "An assault on the walls. The gods themselves are taking sides.",
+      low: [
+        "A quiet year of patrols and chariot drill. The Trojans stay behind their walls.",
+        "Raiding parties forage the countryside. Most of the fighting is over cattle.",
+        "A truce to bury the dead. The camp mends its armor and its grudges.",
+      ],
+      med: [
+        "The armies clash along the river. Patroclus is restless.",
+        "Skirmishes along the Scamander. Diomedes would fight the gods themselves if they got in his way.",
+        "Trojan allies arrive from Lycia. The lines push back and forth across the plain.",
+      ],
+      high: [
+        "Open battle on the plain. Achilles has stopped sulking, mostly.",
+        "Hector drives the Achaeans back to their ships. Ajax holds the line with his great shield.",
+        "Fire reaches the beached ships. Every hand is needed to save them.",
+      ],
+      siege: [
+        "An assault on the walls. The gods themselves are taking sides.",
+        "Ladders against the Scaean Gate. The archers on the walls take a heavy toll.",
+        "A night attack on the walls. Odysseus has a plan, but it is risky.",
+      ],
     };
     const hec = {
-      low:   "The Achaeans skulk by their ships. Trade caravans still reach the gates.",
-      med:   "Achaean raiding parties strike the outlying farms. Sorties are called.",
-      high:  "Heavy fighting in front of the Scaean Gate. Hector leads from the front.",
-      siege: "The Achaeans have brought engines. Every priest in Ilium is busy.",
+      low: [
+        "The Achaeans skulk by their ships. Trade caravans still reach the gates.",
+        "The Achaean kings quarrel among themselves. The markets of Ilium stay open.",
+        "A truce to bury the dead. Priam walks the walls and counts his sons.",
+      ],
+      med: [
+        "Achaean raiding parties strike the outlying farms. Hector leads sorties in response.",
+        "Achilles sacks the allied towns along the coast. Refugees crowd the gates.",
+        "Skirmishes by the fig tree below the walls. Paris fights from a safe distance.",
+      ],
+      high: [
+        "Heavy fighting in front of the Scaean Gate. Hector leads from the front.",
+        "The Trojans push the Achaeans back to their ships. Sarpedon's Lycians lead the charge.",
+        "Battle rages across the Scamander. The river runs red.",
+      ],
+      siege: [
+        "The Achaeans have brought engines. Every soldier in Ilium is on the walls.",
+        "Ladders against the walls at dawn. Old men and boys carry stones to the parapets.",
+        "The Achaeans storm the weakest stretch of wall. Andromache watches from the tower.",
+      ],
     };
-    return (mode === "odysseus" ? ody : hec)[intensity];
+    const lines = (s.mode === "odysseus" ? ody : hec)[intensity];
+    const seen = s.intensityHistory.slice(0, s.turn - 1).filter(i => i === intensity).length;
+    return lines[seen % lines.length];
   }
 
   function shortLeverName(key, mode) {

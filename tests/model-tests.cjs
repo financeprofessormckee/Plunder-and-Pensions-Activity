@@ -432,7 +432,7 @@ test('nine years played with the buttons match the model, and a replay starts af
     // Year 2 keeps the package from Year 1 without choosing it again.
     if (id !== packages[i - 1]) {
       screen.find('label', nameOf(id)).find('input').fire('change');
-      reads(screen, `${nameOf(id)} selected: all 1000 Talents are committed.`);
+      reads(screen, nameOf(id));
     }
     press('End Turn');
     if (i === 8) return;
@@ -476,7 +476,7 @@ test('the yearly screen shows the forecast, the results so far and what each gro
     'So far All-Balanced force so far Soldiers lost 12.53% 7.00% Desertions 3.46% 2.00% Casualties 9.40% 5.00%',
     'want gold now. Headcount 200 Avg accrued pension 0.0 T Soldiers by year of service Year 1: 200 Veterans',
     // (10 x 0 + 6 x 2 + 3 x 4 + 1 x 6) / 20
-    'want pensions. Headcount 20 Avg accrued pension 1.5 T Soldiers by year of service Year 1: 10 · Year 4: 6 · Year 5+: 4 Conscripts');
+    'Want healers and pensions. Headcount 20 Avg accrued pension 1.5 T Soldiers by year of service Year 1: 10 · Year 4: 6 · Year 5+: 4 Conscripts');
   const card = page.find('label', 'Veteran Compact');
   assert.match(card.text, /Bonus Medium 200 Talents .* High 350 Talents .* Low 100 Talents .* High 350 Talents$/);
   assert.match(card.innerHTML, /\schecked\s/);
@@ -495,7 +495,7 @@ test('the year-end screen adds up the year and sets loot against the all-Balance
     }, { lastTurnSummary });
     reads(page, 'Major Engagement +41 Loot gained 6 Casualties 60 Desertions +200 New recruits',
       `Your total is ${standing} the all-Balanced force. Finish 10 loot ahead to win.`,
-      `Loot so far · ${Math.round(loot)} of 1000 Talents`, 'quit pressure by 16 percentage points',
+      `Loot so far · ${Math.round(loot)} of 1000 Talents`, 'Combat risk made soldiers 16 percentage points more likely to desert.',
       'Myrmidons Casualties 3 Desertions 30 New recruits +40', 'Veterans Casualties 2 Desertions 20 New recruits +60',
       'Conscripts Casualties 1 Desertions 10 New recruits +100', 'Myrmidons: 20% Veterans: 30% Conscripts: 50%');
     assert.match(page.text, /434 soldiers .*at Danger 3\./); // the force of 634 less 200 recruits
@@ -504,7 +504,7 @@ test('the year-end screen adds up the year and sets loot against the all-Balance
 
 test('the year-end screen names the group whose share of recruits moved most', () => {
   for (const [shares, message] of [
-    [[[0.2, 0.5, 0.3]], 'Veterans made up 50% of your recruit pool, the largest share.'],
+    [[[0.2, 0.5, 0.3]], 'Veterans were the largest share of your recruit pool at 50%.'],
     [[[0.4, 0.4, 0.2]], 'The largest groups in your recruit pool tied at 40% each (Myrmidons, Veterans).'],
     [[[0.2, 0.5, 0.3], [0.45, 0.35, 0.2]], 'Myrmidons accounted for 45% of your recruit pool, up from 20% last year.'],
     [[[0.2, 0.5, 0.3], [0.3, 0.2, 0.5]], 'Veterans accounted for 20% of your recruit pool, down from 50% last year.'],

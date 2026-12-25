@@ -5,12 +5,12 @@
   const COHORT_LABELS = {
     odysseus: {
       youth:    { name: "Myrmidons",  blurb: "Young Achaean warriors. Hot-blooded; want gold now." },
-      veterans: { name: "Veterans",    blurb: "Seasoned campaigners. Want healers, want pensions." },
+      veterans: { name: "Veterans",    blurb: "Seasoned campaigners. Want healers and pensions." },
       conscripts:{name: "Conscripts",  blurb: "Levied farmers with families at home. Want survivor stipends." },
     },
     hector: {
       youth:    { name: "Princes",    blurb: "Young Trojan nobles. Want glory and gold now." },
-      veterans: { name: "Royal Guards",blurb: "Experienced defenders. Want healers, want pensions." },
+      veterans: { name: "Royal Guards",blurb: "Experienced defenders. Want healers and pensions." },
       conscripts:{name: "Militia",    blurb: "Citizen-levies with families inside the walls. Want survivor stipends." },
     },
   };
@@ -19,7 +19,7 @@
     odysseus: {
       spot:     "Spot Bonus (gold from the day's plunder)",
       health:   "Field Hospitals & Healers",
-      survivor: "Survivor Stipends (to widows back home)",
+      survivor: "Survivor Stipends (to widows and children back home)",
       pension:  "Land Grants on Return (5-year service required)",
     },
     hector: {
@@ -52,10 +52,10 @@
       victoryTitle: "Year 10 — The Walls Have Fallen",
       victoryBody:
         "Troy is taken. Your warriors will be sailing home on a short, easy voyage, " +
-        "their ships heavy with loot. Surely nothing will go wrong on the way.",
+        "their ships heavy with loot. Surely nothing will go wrong.",
       lossTitle: "Year 10 — The Fleet Withdraws",
       lossBody:
-        "Troy still stands. Agamemnon orders the fleet home. The council wants to know how your people fared.",
+        "Troy still stands. Agamemnon has failed, and no doubt he'll be looking for someone to blame.",
     },
     hector: {
       victoryTitle: "Year 10 — The Achaeans Have Sailed Away",

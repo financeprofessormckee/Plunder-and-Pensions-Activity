@@ -12,10 +12,7 @@
     lede.innerHTML = `
       <h2>Welcome, Compensation Officer</h2>
       <p class="lede">
-        The Trojan War will last ten years. For nine of them, you decide how the
-        treasury pays the soldiers under your command. The choices you make will
-        shape <em>who shows up to fight</em>, <em>who stays</em>, and <em>who
-        goes home rich</em> — or doesn't go home at all.
+        The Trojan War will last ten years. For nine of them, you decide how the treasury pays the soldiers under your command. The choices you make will shape <em>who shows up to fight</em>, <em>who stays</em>, and <em>who goes home rich</em>, or who doesn't go home at all.
       </p>
       <p>
         Each year you'll choose a <strong>1,000-Talent package</strong> covering
@@ -35,21 +32,9 @@
         and beating neither earns Needs improvement. You can lose the war and still earn a Strong review.</p>
       <h3>What you're learning</h3>
       <ul>
-        <li><strong>Self-selection.</strong> Different soldiers want different
-          things, and everyone can see who wants what. The benefit menu you
-          offer determines <em>who enlists in the first place</em> — generous
-          medical care attracts the cautious; generous bonuses attract the
-          young and reckless. Survivor stipends attract and help retain soldiers
-          with families.</li>
-        <li><strong>Vesting cliffs.</strong> Land grants act as pensions. A promise that requires five
-          years of service before it pays out is a powerful retention tool —
-          until the moment it vests, at which point retention can collapse. That
-          pull is strongest for the soldiers who value the promise most; younger
-          recruits chasing quick pay barely notice it.</li>
-        <li><strong>Compensating differentials.</strong> Soldiers facing a major
-          engagement demand more immediate pay than soldiers on garrison duty.
-          Spot bonuses offset that quit pressure; medical care separately reduces
-          battlefield casualties.</li>
+        <li><strong>Self-selection.</strong> Different soldiers want different things. The benefit menu you offer determines <em>who enlists in the first place</em>. Generous medical care attracts the cautious, while generous bonuses attract the young and reckless. Survivor stipends attract and help retain soldiers with families.</li>
+        <li><strong>Vesting cliffs.</strong> Land grants act like pensions only until they vest. A promise that pays out after five years of service is a powerful retention tool until a soldier is fully vested. The pull is strongest on veterans who mean to stay and count on a secure old age. Younger recruits chasing quick pay barely notice it.</li>
+        <li><strong>Compensating differentials.</strong> Soldiers facing a major engagement demand more immediate pay than soldiers on garrison duty. Medical care is a separate benefit that reduces casualties on the battlefield.</li>
       </ul>
     `;
     wrap.appendChild(lede);
@@ -63,7 +48,7 @@
       "You are a compensation officer in Agamemnon's invading host. Your warriors are far from home, hungry for plunder, and short on patience.");
     const hecCard = sideCard("hector",
       "Hector / Troy",
-      "You manage benefits for the defenders of Ilium. Your soldiers fight beneath the eyes of their families, but the city's coffers are not bottomless.");
+      "You manage benefits for the defenders of Ilium. Your soldiers fight beneath the eyes of their families, but they still need to be paid, and the city's coffers are not bottomless.");
 
     grid.appendChild(odyCard);
     grid.appendChild(hecCard);
@@ -74,7 +59,7 @@
     seedLabel.append("Game seed: ", seedInput);
     seedRow.appendChild(seedLabel);
     choose.appendChild(el("p", { class: "event-line" },
-      "The seed sets the campaign conditions for both sides. Keep it unchanged to compare strategies."));
+      "Use the same seed to compare different strategies under the same conditions."));
     choose.appendChild(seedRow);
     choose.appendChild(grid);
 

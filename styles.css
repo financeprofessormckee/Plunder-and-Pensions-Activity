@@ -231,12 +231,6 @@ button.ghost:hover { background: rgba(138, 58, 31, 0.08); color: var(--accent); 
 .tier-low { background: #e6e1d6; color: #4d463d; }
 .tier-medium { background: #f1e2bf; color: #6a5018; }
 .tier-high { background: #f3cdb0; color: #8a3a1f; }
-.package-selection {
-  margin: 12px 0 0;
-  font-size: 13px;
-  color: var(--good);
-  font-weight: bold;
-}
 @media (max-width: 720px) {
   .package-choices { grid-template-columns: minmax(0, 1fr); }
 }
