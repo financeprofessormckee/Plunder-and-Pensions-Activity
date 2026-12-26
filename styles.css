@@ -361,6 +361,7 @@ details.panel > .panel { padding-inline: 0; border: none; box-shadow: none; }
   .panel { padding: 12px; }
   .panel .metric-grid { gap: 6px; }
   .metric-grid .metric { padding: 6px; }
+  .panel:has(> .metric-grid) > p { margin-block: 6px; }
   .topbar h1 { font-size: 17px; letter-spacing: 0.04em; }
   .pool-bars .pool-bar { font-size: 11px; overflow-wrap: anywhere; min-width: 3em; }
   .panel:has(.verdict) .grid-2 { gap: 0; }

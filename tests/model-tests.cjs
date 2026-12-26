@@ -121,7 +121,8 @@ test('winning the HR comparison does not imply a military win', () => {
 });
 
 test('reaching the loot target exactly wins the mission even with a Mixed HR review', () => {
-  const packages = ['long-service', ...Array(8).fill('veteran-compact')];
+  const packages = Array(9).fill('veteran-compact');
+  packages[6] = 'ready-force';
   const { state } = play('ILIUM-1', packages);
   const { goals, hr } = state;
   assert.equal(Math.round(state.loot), goals.loot);
@@ -346,9 +347,9 @@ test('the HR rating compares the rates as shown, and a tie does not count as bet
   }
 });
 
-test('the loot target is 1.5 percent above the all-Balanced force, and reaching it exactly is enough', () => {
+test('the loot target is 1.15 percent above the all-Balanced force, and reaching it exactly is enough', () => {
   const { state } = play('HECTOR', balanced);
-  assert.equal(state.goals.loot, Math.round(state.loot * 1.015));
+  assert.equal(state.goals.loot, Math.round(state.loot * 1.0115));
   const shown = Math.round(finish().loot);
   assert.equal(finish({ loot: shown }).victory, true);
   assert.equal(finish({ loot: shown + 1 }).victory, false);
@@ -530,9 +531,9 @@ test('the summary for Canvas gives both verdicts, the figures behind them and a 
 Military mission: Victory
 Loot: 1030 (target 1000) · Force: 650 (minimum 100)
 HR performance: Mixed
-Soldiers lost 13.10% (all-Balanced force 12.00%, more)
+Soldiers lost 13.10% (all-Balanced force 12.00%, higher rate)
 Desertions 3.50% (4.00%) · Casualties 10.25% (9.00%)
-Key takeaway: You won the campaign. You lost more soldiers than the all-Balanced force, though your desertion rate was lower. How could you protect more soldiers in battle?`);
+Key takeaway: You won the campaign. You lost a larger share of your soldiers than the all-Balanced force, though your desertion rate was lower. How could you protect more soldiers in battle?`);
   reads(page, '1030 Talents earned against a target of 1000. 650 soldiers remain, with 100 required.',
     'HR performance Mixed Soldiers lost 13.10%', '310 casualties · 95 desertions');
 });
@@ -540,12 +541,15 @@ Key takeaway: You won the campaign. You lost more soldiers than the all-Balanced
 test('the ending and the key takeaway fit both verdicts', () => {
   // The all-Balanced force lost 12% of its soldiers, with 4% deserting and 9% falling.
   for (const [victory, lost, quits, losses, rating, share, ...phrases] of [
-    [true, 11, 3, 8, 'Strong', 'fewer', 'to both desertion and battle', 'Which package would you keep'],
-    [false, 11, 3, 10, 'Strong', 'fewer', 'though more fell in battle', 'without losing that advantage'],
-    [false, 11, 5, 8, 'Strong', 'fewer', 'though more deserted', 'without losing that advantage'],
-    [false, 12, 3, 10, 'At benchmark', 'same', 'the same share', 'Which rate would you try to lower'],
-    [false, 13, 5, 8, 'Mixed', 'more', 'your casualty rate was lower', 'keep more soldiers from leaving'],
-    [false, 13, 5, 10, 'Needs improvement', 'more', 'neither rate was lower', 'Which risk would you tackle first'],
+    [true, 11, 3, 8, 'Strong', 'lower rate', 'smaller share', 'to both desertion and battle', 'Which package would you keep'],
+    [false, 11, 3, 10, 'Strong', 'lower rate', 'smaller share', 'though your casualty rate was higher', 'without losing that advantage'],
+    [false, 11, 5, 8, 'Strong', 'lower rate', 'smaller share', 'though your desertion rate was higher', 'without losing that advantage'],
+    [false, 11, 3, 9, 'Strong', 'lower rate', 'Your desertion rate was lower and your casualty rate was the same.'],
+    [false, 11, 4, 8, 'Strong', 'lower rate', 'Your casualty rate was lower and your desertion rate was the same.'],
+    [false, 11, 4, 9, 'Strong', 'lower rate', 'smaller share of your soldiers than the all-Balanced force. How could'],
+    [false, 12, 3, 10, 'At benchmark', 'same rate', 'the same share', 'Which rate would you try to lower'],
+    [false, 13, 5, 8, 'Mixed', 'higher rate', 'larger share', 'your casualty rate was lower', 'keep more soldiers from leaving'],
+    [false, 13, 5, 10, 'Needs improvement', 'higher rate', 'larger share', 'neither rate was lower', 'Which risk would you tackle first'],
   ]) {
     const page = recap({ victory, loot: victory ? 1000 : 989.6, hr: { lost, quits, losses, rating } });
     const takeaway = page.find('#results-summary').value.split('Key takeaway: ')[1];

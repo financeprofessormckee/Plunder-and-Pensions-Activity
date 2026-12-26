@@ -29,7 +29,7 @@
   // grants while it's quiet, pay and healers at peak danger) clears it.
   // balancedPace and hrPace record that force's running loot and HR rates, so
   // each year's screens compare the player with the same year.
-  const GOAL_MARGIN = 1.015;
+  const GOAL_MARGIN = 1.0115;
 
   function campaignGoals(seed) {
     const run = initialState({ seed });

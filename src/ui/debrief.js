@@ -318,14 +318,20 @@
       : shortLoot && shortForce ? "You fell short on both loot and troop strength"
       : shortLoot ? `You kept enough soldiers but fell ${s.goals.loot - Math.round(s.loot)} loot short`
       : "You earned enough loot but finished short of soldiers";
+    // The review compares rates, not head counts, and a rate can tie the all-Balanced force's.
     const fewerQuits = s.hr.quits < s.goals.quits, fewerLosses = s.hr.losses < s.goals.losses;
+    const smaller = "you lost a smaller share of your soldiers than the all-Balanced force";
+    const [better, other, tied] = fewerQuits
+      ? ["desertion", "casualty", s.hr.losses === s.goals.losses]
+      : ["casualty", "desertion", s.hr.quits === s.goals.quits];
     const review = s.hr.rating === "Mixed"
-      ? `you lost more soldiers than the all-Balanced force, though your ${fewerQuits ? "desertion" : "casualty"} rate was lower`
-      : s.hr.rating === "Needs improvement" ? "you lost more soldiers than the all-Balanced force, and neither rate was lower"
+      ? `you lost a larger share of your soldiers than the all-Balanced force, though your ${better} rate was lower`
+      : s.hr.rating === "Needs improvement" ? "you lost a larger share of your soldiers than the all-Balanced force, and neither rate was lower"
       : s.hr.rating === "At benchmark" ? "you lost the same share of soldiers as the all-Balanced force"
-      : fewerQuits && fewerLosses ? "you lost fewer soldiers than the all-Balanced force to both desertion and battle"
-      : fewerQuits ? "you lost fewer soldiers than the all-Balanced force, though more fell in battle"
-      : "you lost fewer soldiers than the all-Balanced force, though more deserted";
+      : fewerQuits && fewerLosses ? `${smaller} to both desertion and battle`
+      : !fewerQuits && !fewerLosses ? smaller
+      : tied ? `${smaller}. Your ${better} rate was lower and your ${other} rate was the same`
+      : `${smaller}, though your ${other} rate was higher`;
     const prompt = s.hr.rating === "Mixed"
       ? fewerQuits ? "How could you protect more soldiers in battle?" : "How could you keep more soldiers from leaving?"
       : s.hr.rating === "Needs improvement" ? "Which risk would you tackle first?"
@@ -337,7 +343,7 @@
   function hrLines(s) {
     const pct = v => `${v.toFixed(2)}%`;
     return [
-      `Soldiers lost ${pct(s.hr.lost)} (all-Balanced force ${pct(s.goals.lost)}, ${s.hr.lost < s.goals.lost ? "fewer" : s.hr.lost === s.goals.lost ? "same" : "more"})`,
+      `Soldiers lost ${pct(s.hr.lost)} (all-Balanced force ${pct(s.goals.lost)}, ${s.hr.lost < s.goals.lost ? "lower rate" : s.hr.lost === s.goals.lost ? "same rate" : "higher rate"})`,
       `Desertions ${pct(s.hr.quits)} (${pct(s.goals.quits)}) · Casualties ${pct(s.hr.losses)} (${pct(s.goals.losses)})`,
     ];
   }
