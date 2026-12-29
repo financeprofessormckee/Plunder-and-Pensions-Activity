@@ -96,17 +96,18 @@
     });
   }
 
-  // Tie loot to its cause (soldiers who survived × danger) and to the target
+  // Tie loot to its cause (soldiers who fought × danger) and to the target
   // (a lead over the Balanced Compact force in the same campaign).
   function lootObservation(s, summary) {
-    const survived = summary.totalForce - sum(summary.recruits);
+    // Desertions come before the battle, so everyone who fought either survived or fell.
+    const fought = summary.totalForce - sum(summary.recruits) + sum(summary.casualties);
     const rank = ["low", "med", "high", "siege"].indexOf(summary.intensity) + 1;
     const pace = s.goals.balancedPace[summary.year - 1];
     const gap = Math.round(s.loot) - pace;
     const needed = s.goals.loot - s.goals.balancedPace.at(-1);
     const standing = gap === 0 ? "even with" : `${Math.abs(gap)} loot ${gap > 0 ? "ahead of" : "behind"}`;
-    return `${survived} soldiers survived the fighting at Danger ${rank}. ` +
-      `Your total is ${standing} the all-Balanced force. Finish ${needed} loot ahead to win.`;
+    return `This year ${fought} soldiers fought at Danger ${rank}. More danger means more loot per soldier. ` +
+      `You are ${standing} the all-Balanced force, and to win you need to finish at least ${needed} loot ahead of it.`;
   }
 
   function poolObservation(history, labels) {
@@ -121,16 +122,16 @@
     if (!previous) {
       const leaders = shares.filter(group => group.now === now);
       return leaders.length > 1
-        ? `The largest groups in your recruit pool tied at ${now}% each (${leaders.map(g => g.name).join(", ")}).`
+        ? `${leaders.map(g => g.name).join(" and ")} tied for the largest share of your recruit pool at ${now}% each.`
         : `${name} were the largest share of your recruit pool at ${now}%.`;
     }
-    if (!shift) return "Your recruit pool kept the same mix as last year, rounded to whole percentages.";
-    return `${name} accounted for ${now}% of your recruit pool, ${now > then ? "up" : "down"} from ${then}% last year.`;
+    if (!shift) return "Your recruit pool kept the same mix as last year.";
+    return `${name} were ${now}% of your recruit pool, ${now > then ? "up" : "down"} from ${then}% last year.`;
   }
 
   function historyBars(s, labels) {
     const wrap = el("div", { style: "margin-top:12px;" });
-    wrap.innerHTML = `<h3 style="margin-top:8px;">Pool composition over time</h3>`;
+    wrap.innerHTML = `<h3 style="margin-top:8px;">Army composition over time</h3>`;
     for (let i = 0; i < s.poolHistory.length; i++) {
       const row = el("div", { class: "pool-bars", style: "margin:4px 0;" });
       const tag = el("div", { style: "width:60px;font-size:11px;color:var(--muted);" });

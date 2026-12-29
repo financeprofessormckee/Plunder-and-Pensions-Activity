@@ -426,7 +426,7 @@ test('nine years played with the buttons match the model, and a replay starts af
   takeCommand('Hector / Troy');
   packages.forEach((id, i) => {
     const force = i ? decisions[i - 1].totalForce : 500;
-    assert.equal(status.text, `Priam's Treasury — Year ${i + 1} of 9 — Force: ${force}`);
+    assert.equal(status.text, `Priam's Treasury — Year ${i + 1} of 9 — Army: ${force}`);
     const forecast = `Year ${i + 1} Cassandra foresees ${dangers[decisions[i].intensity]} of 4`;
     assert.ok(screen.text.startsWith(`${PP.PHASE_LABELS[i]} — ${forecast}`), screen.text);
     if (i === 0) assert.doesNotMatch(screen.text, /So far|0\.00%/, 'there are no results before Year 1');
@@ -449,7 +449,7 @@ test('nine years played with the buttons match the model, and a replay starts af
   assert.equal(screen.find('input').value, 'HECTOR');
   screen.find('input').value = ''; // a blank seed means ILIUM-1
   takeCommand('Odysseus / The Achaeans');
-  assert.equal(status.text, "Agamemnon's Treasury — Year 1 of 9 — Force: 500");
+  assert.equal(status.text, "Agamemnon's Treasury — Year 1 of 9 — Army: 500");
   assert.equal(window.__iliad.state.seed, 'ILIUM-1');
   press('End Turn');
   assert.ok(screen.text.startsWith('Year 1 complete Balanced Compact'), screen.text);
@@ -495,20 +495,20 @@ test('the year-end screen adds up the year and sets loot against the all-Balance
       turn: 2, loot, goals, packageHistory: ['ready-force'], poolHistory: [lastTurnSummary.poolShares],
     }, { lastTurnSummary });
     reads(page, 'Major Engagement +41 Loot gained 6 Casualties 60 Desertions +200 New recruits',
-      `Your total is ${standing} the all-Balanced force. Finish 10 loot ahead to win.`,
+      `You are ${standing} the all-Balanced force, and to win you need to finish at least 10 loot ahead of it.`,
       `Loot so far · ${Math.round(loot)} of 1000 Talents`, 'Combat risk made soldiers 16 percentage points more likely to desert.',
       'Myrmidons Casualties 3 Desertions 30 New recruits +40', 'Veterans Casualties 2 Desertions 20 New recruits +60',
       'Conscripts Casualties 1 Desertions 10 New recruits +100', 'Myrmidons: 20% Veterans: 30% Conscripts: 50%');
-    assert.match(page.text, /434 soldiers .*at Danger 3\./); // the force of 634 less 200 recruits
+    assert.match(page.text, /440 soldiers fought at Danger 3\./); // the force of 634 less 200 recruits, plus the 6 who fell
   }
 });
 
 test('the year-end screen names the group whose share of recruits moved most', () => {
   for (const [shares, message] of [
     [[[0.2, 0.5, 0.3]], 'Veterans were the largest share of your recruit pool at 50%.'],
-    [[[0.4, 0.4, 0.2]], 'The largest groups in your recruit pool tied at 40% each (Myrmidons, Veterans).'],
-    [[[0.2, 0.5, 0.3], [0.45, 0.35, 0.2]], 'Myrmidons accounted for 45% of your recruit pool, up from 20% last year.'],
-    [[[0.2, 0.5, 0.3], [0.3, 0.2, 0.5]], 'Veterans accounted for 20% of your recruit pool, down from 50% last year.'],
+    [[[0.4, 0.4, 0.2]], 'Myrmidons and Veterans tied for the largest share of your recruit pool at 40% each.'],
+    [[[0.2, 0.5, 0.3], [0.45, 0.35, 0.2]], 'Myrmidons were 45% of your recruit pool, up from 20% last year.'],
+    [[[0.2, 0.5, 0.3], [0.3, 0.2, 0.5]], 'Veterans were 20% of your recruit pool, down from 50% last year.'],
     [[[0.2, 0.5, 0.3], [0.204, 0.499, 0.297]], 'Your recruit pool kept the same mix as last year'],
   ]) {
     const { state, decisions: [year] } = play('ILIUM-1', ['long-service']);
@@ -522,7 +522,7 @@ function recap(results, packages = balanced) {
 }
 const yearly = pick => Array.from({ length: 9 }, (_, i) => pick(i + 1));
 
-test('the summary for Canvas gives both verdicts, the figures behind them and a takeaway', () => {
+test('the results summary gives both verdicts, the figures behind them and a takeaway', () => {
   const page = recap({
     victory: true, loot: 1029.6, cohorts: [{ buckets: [{ count: 400 }, { count: 250 }] }],
     hr: { lost: 13.1, quits: 3.5, losses: 10.25, rating: 'Mixed' }, totalDesertions: 95, totalCasualties: 310,
@@ -534,7 +534,7 @@ HR performance: Mixed
 Soldiers lost 13.10% (all-Balanced force 12.00%, higher rate)
 Desertions 3.50% (4.00%) · Casualties 10.25% (9.00%)
 Key takeaway: You won the campaign. You lost a larger share of your soldiers than the all-Balanced force, though your desertion rate was lower. How could you protect more soldiers in battle?`);
-  reads(page, '1030 Talents earned against a target of 1000. 650 soldiers remain, with 100 required.',
+  reads(page, 'You earned 1030 Talents of loot, and the target was 1000. You finished with 650 soldiers and needed at least 100.',
     'HR performance Mixed Soldiers lost 13.10%', '310 casualties · 95 desertions');
 });
 
@@ -627,7 +627,8 @@ test('the year-by-year table and the four charts show the campaign that was play
   economics.fire('toggle'); // opening it again must not draw them twice
   const danger = each(year => Number(dangers[year.intensity].at(-1)));
   assert.deepEqual(charts, [
-    [each(year => year.vestingSplit.preCliff), each(year => year.vestingSplit.vested), spent('pension')],
+    // The vesting chart starts in Year 5, when the first soldiers can be vested.
+    [each(year => year.vestingSplit.preCliff), each(year => year.vestingSplit.vested), spent('pension')].map(set => set.slice(4)),
     PP.COHORT_KEYS.map(key => each(year => Number((100 * year.poolShares[key]).toFixed(1)))),
     [danger, spent('spot'), each(year => total(year.desertions))],
     [danger, spent('health'), each(year => total(year.casualties))],
@@ -677,7 +678,7 @@ test('copying takes the whole summary, and a blocked copy opens and selects it i
 
   clipboard.writeText = async () => { throw new Error('blocked'); };
   await copy();
-  assert.match(page.find('#copy-status').text, /^Text selected\. Press Ctrl\+C/);
-  assert.equal(page.find('details', 'Preview your Canvas submission').open, true);
+  assert.match(page.find('#copy-status').text, /^Your browser blocked the copy\. .*press Ctrl\+C/);
+  assert.equal(page.find('details', 'Preview your results').open, true);
   assert.equal(selected, true);
 });

@@ -1,6 +1,6 @@
 // Year-10 recap and Concept Report Card. The pedagogical payoff lives here.
 // Four charts map the player's choices to the three target concepts, backed by a
-// year-by-year data table. A plain-text results summary is ready to copy into the Canvas discussion board.
+// year-by-year data table. A plain-text results summary is ready to copy.
 
 (function (PP) {
   const {
@@ -23,8 +23,7 @@
         <div>
           <h3>Military mission</h3>
           <div class="verdict ${s.victory ? "win" : "loss"}">${s.victory ? "Victory" : "Defeat"}</div>
-          <p>${Math.round(s.loot)} Talents earned against a target of ${s.goals.loot}.
-            ${final} soldiers remain, with ${MIN_FORCE} required.</p>
+          <p>You earned ${Math.round(s.loot)} Talents of loot, and the target was ${s.goals.loot}. You finished with ${final} soldiers and needed at least ${MIN_FORCE}.</p>
         </div>
         <div>
           <h3>HR performance</h3>
@@ -45,7 +44,7 @@
     const packageHistory = el("div");
     packageHistory.innerHTML = `
       <h3>Your benefit strategy</h3>
-      <p>You committed the full 1,000-Talent budget each year. This is the sequence of packages you chose:</p>
+      <p>These are the packages you chose, in order:</p>
     `;
     const historyList = el("ol", { class: "package-history" });
     for (const [index, id] of s.packageHistory.entries()) {
@@ -58,9 +57,9 @@
     const cliffPanel = el("div", { class: "panel" });
     cliffPanel.innerHTML = `
       <h2>Concept I — The Vesting Cliff</h2>
-      <p>Your pension promise locked soldiers in only until their own fifth year of service. Notice the split between soldiers who still have something to forfeit and soldiers whose land grant has already vested:</p>
-      <canvas id="cliffChart" height="120" role="img" aria-label="Line chart by campaign year comparing desertions among soldiers who have not yet reached their five-year vesting point against desertions among soldiers whose pension has already vested, alongside pension spending. The trend is described in the text above and below this chart. Exact values are in the year-by-year table below."></canvas>
-      <p class="event-line">Pre-cliff desertion is suppressed by forfeiture risk — the lock-in is strongest for veterans and conscripts, who value the land grant most. Once a soldier's own benefits vest, that lock-in disappears for them specifically, regardless of what year of the war it is.</p>
+      <p>Your pension promise kept soldiers from leaving only until their own fifth year of service. Once they were vested, leaving no longer cost them the benefit, so desertions became more common.</p>
+      <canvas id="cliffChart" height="120" role="img" aria-label="Line chart of campaign years 5 through 9, when pensions begin to vest. It compares desertions among soldiers who have not yet vested with desertions among soldiers who have, alongside pension spending. The trend is described in the text above and below this chart. Exact values for all nine years are in the year-by-year table below."></canvas>
+      <p class="event-line">Workers are less likely to quit while they still have an unvested benefit to lose. In your army that pull was strongest for veterans and conscripts, who value the land grant most. It ended for each soldier once that soldier's own benefit vested, whatever year of the war it was.</p>
     `;
 
     const sortingPanel = el("div", { class: "panel" });
@@ -68,18 +67,15 @@
       <h2>Concept II — Self-Selection</h2>
       <p>Your benefit menu changed who showed up to enlist each year. The pool below moves with your choices:</p>
       <canvas id="poolChart" height="160" role="img" aria-label="Stacked chart of the recruit-pool composition (${COHORT_KEYS.map(key => COHORT_LABELS[s.mode][key].name).join(", ")}) over the nine decision years, shifting with your benefit choices. The relationship is described in the surrounding text. Exact values are in the year-by-year table below."></canvas>
-      <p class="event-line">If you spent heavily on survivor benefits, you drew conscripts. Heavy on health and pension, you drew veterans. Heavy on spot bonuses, you drew youth — who are cheaper to attract but more fragile in battle.</p>
+      <p class="event-line">If you spent heavily on survivor benefits, you drew conscripts. If you spent heavily on health and pensions, you drew veterans. If you spent heavily on spot bonuses, you drew youth, who are cheaper to attract but more fragile in battle.</p>
     `;
 
     const compensatingPanel = el("div", { class: "panel" });
     compensatingPanel.innerHTML = `
       <h2>Concept III — Compensating Differentials</h2>
-      <p>Danger raises the compensation workers require to stay on the job.
-        Spot bonuses offset quit pressure; health spending protects workers from
-        the separate physical hazard.</p>
+      <p>Danger raises the pay workers require to stay on the job. A spot bonus makes up for the danger and keeps them from quitting. Health spending does a different job, because it protects workers from the hazard itself.</p>
       <canvas id="quitChart" height="140" role="img" aria-label="Chart comparing campaign intensity, spot-bonus spending, and desertions by year. It shows the compensation and quitting channels separately from casualties. Exact values are in the year-by-year table below."></canvas>
-      <p class="event-line">When intensity rises, compare spot compensation with desertions:
-        immediate pay prices the risk, while pensions can still lock in workers before vesting.</p>
+      <p class="event-line">In the years when danger rose, compare your spot pay with your desertions. Extra pay compensates workers for the risk right away, while an unvested pension gives them a separate reason to stay.</p>
       <canvas id="casualtyChart" height="140" role="img" aria-label="Chart comparing campaign intensity, health spending, and casualties by year. It shows health spending reducing the physical hazard without representing quit compensation. Exact values are in the year-by-year table below."></canvas>
       <p class="event-line">Health spending changes casualty exposure, not the compensation required to accept dangerous work.</p>
     `;
@@ -99,7 +95,7 @@
     const sharePanel = el("div");
     sharePanel.innerHTML = `
       <div class="row-actions">
-        <button id="copy-summary-btn">Copy for Canvas</button>
+        <button id="copy-summary-btn">Copy results</button>
         <button class="ghost" id="play-again-btn">Play again ↻</button>
       </div>
       <div id="copy-status" aria-live="polite"></div>
@@ -107,7 +103,7 @@
     recapPanel.appendChild(sharePanel);
     const preview = el("details", { class: "panel" });
     preview.innerHTML = `
-      <summary>Preview your Canvas submission</summary>
+      <summary>Preview your results</summary>
       <textarea id="results-summary" class="summary-box" readonly rows="8"
         aria-label="Results summary"></textarea>
     `;
@@ -117,7 +113,7 @@
       heading("Your benefit decisions"), scorePanel,
       heading("The economics"), economics,
       heading("Year-by-year data"), dataTablePanel(s),
-      heading("Canvas submission preview"), preview);
+      heading("Results preview"), preview);
     root.appendChild(wrap);
 
     const summaryBox = preview.querySelector("#results-summary");
@@ -126,12 +122,12 @@
     sharePanel.querySelector("#copy-summary-btn").addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(summaryBox.value);
-        copyStatus.textContent = "Copied. Paste it into the discussion board.";
+        copyStatus.textContent = "Copied.";
       } catch (e) {
         preview.open = true;
         summaryBox.focus();
         summaryBox.select();
-        copyStatus.textContent = "Text selected. Press Ctrl+C (or Cmd+C) to copy.";
+        copyStatus.textContent = "Your browser blocked the copy. Your results are selected below, so press Ctrl+C (or Cmd+C) to copy them.";
       }
     });
 
@@ -296,7 +292,7 @@
         title: "Your pay didn't track the danger",
         body: `${parts.join(" ")} Danger 3–4 years produced ${n0(peakDes)} desertions and ${n0(peakCas)} casualties. ` +
           `Labor economics calls the extra pay a dangerous job commands a compensating differential. ` +
-          `Pay it when the risk is high, and spend quiet years on land grants and care.`,
+          `Pay it when the risk is high, and shift toward land grants and health care in safer years.`,
       });
     } else {
       items.push({
@@ -365,10 +361,12 @@
   }
 
   function drawCliffChart(Chart, s) {
-    const labels = s.desertionHistory.map((_, i) => `Y${i + 1}`);
-    const preCliffDesertions = s.vestingHistory.map(v => v.preCliff);
-    const vestedDesertions = s.vestingHistory.map(v => v.vested);
-    const pensionSpend = s.spendHistory.map(x => x.pension);
+    // Show only the years when soldiers can be vested. The data table keeps all nine.
+    const first = VESTING_TENURE - 1;
+    const labels = s.desertionHistory.map((_, i) => `Y${i + 1}`).slice(first);
+    const preCliffDesertions = s.vestingHistory.map(v => v.preCliff).slice(first);
+    const vestedDesertions = s.vestingHistory.map(v => v.vested).slice(first);
+    const pensionSpend = s.spendHistory.map(x => x.pension).slice(first);
     new Chart(document.getElementById("cliffChart"), {
       data: {
         labels,

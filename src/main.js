@@ -66,7 +66,7 @@
     const treasury = TREASURY_LABEL[s.mode];
     status.textContent = s.finished
       ? `${treasury} — Year 10 (recap)`
-      : `${treasury} — Year ${s.turn} of 9 — Force: ${totalHeadcount(s)}`;
+      : `${treasury} — Year ${s.turn} of 9 — Army: ${totalHeadcount(s)}`;
   }
 
   // Expose for debugging / instructor tooling.
