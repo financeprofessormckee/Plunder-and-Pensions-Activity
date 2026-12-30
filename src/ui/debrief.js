@@ -123,6 +123,7 @@
       try {
         await navigator.clipboard.writeText(summaryBox.value);
         copyStatus.textContent = "Copied.";
+        if (PP.trackEvent) PP.trackEvent("copy-summary", "Copied results summary");
       } catch (e) {
         preview.open = true;
         summaryBox.focus();
@@ -139,6 +140,7 @@
         ctx.replaySeed = s.seed;
         ctx.state = null;
         ctx.lastTurnSummary = null;
+        ctx.clearCampaign();
         ctx.goto("intro");
       });
     }

@@ -7,6 +7,7 @@
 
   function renderIntro(root, ctx) {
     const wrap = el("div");
+    if (ctx.saved) wrap.appendChild(savedCampaign(ctx));
 
     const lede = el("div", { class: "panel" });
     lede.innerHTML = `
@@ -18,7 +19,7 @@
         Each year you'll choose a <strong>1,000-Talent package</strong> covering
         four benefits. Read the forecast before choosing. The soldiers who stay
         and survive earn loot, and experienced veterans earn the most per person.
-        In Year 10, the council will deliver two separate verdicts.
+        In Year 10, your commanding officer will deliver two separate verdicts.
       </p>
       <h3>Two ways to succeed</h3>
       <p><strong>Military mission.</strong> Reach the loot target shown in Year 1
@@ -71,6 +72,21 @@
         ctx.startGame({ mode: card.dataset.mode, seed: seedInput.value || "ILIUM-1" });
       });
     }
+  }
+
+  // Shown after a refresh, above the introduction.
+  function savedCampaign(ctx) {
+    const { mode, packages, screen } = ctx.saved;
+    const finished = packages.length === PP.TURNS;
+    const year = screen === "recruit" ? packages.length : packages.length + 1;
+    const panel = el("div", { class: "panel" });
+    panel.innerHTML = `
+      <h2>Your campaign is saved</h2>
+      <p>${finished ? "You finished" : "You were playing"} as ${mode === "hector" ? "Hector" : "Odysseus"}. To start a new campaign instead, choose a side below. Closing this tab clears the saved campaign.</p>
+      <button>${finished ? "Return to your Year 10 results" : `Continue your campaign (Year ${year})`}</button>
+    `;
+    panel.querySelector("button").addEventListener("click", ctx.resumeGame);
+    return panel;
   }
 
   function sideCard(mode, title, desc) {

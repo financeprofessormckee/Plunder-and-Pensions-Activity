@@ -7,8 +7,8 @@
 (function (PP) {
   const {
     freshState, totalHeadcount,
-    prerollIntensity,
-    TREASURY_LABEL,
+    prerollIntensity, resolveTurn, recordPackageChoice, benefitPackageById,
+    TURNS, TREASURY_LABEL,
     renderIntro, renderTurn, renderRecruit, renderDebrief,
   } = PP;
 
@@ -21,16 +21,65 @@
   function trackEvent(path, title) {
     try {
       if (window.goatcounter && typeof window.goatcounter.count === "function") {
-        window.goatcounter.count({ path, title, event: true });
+        // Every activity shares one GoatCounter site, so name this one.
+        window.goatcounter.count({ path: "plunder/" + path, title, event: true });
       }
     } catch (e) {
       /* analytics must never break the activity */
     }
   }
 
+  // Keep the campaign in this tab's sessionStorage so a refresh doesn't lose it.
+  // A seed always produces the same war, so the side, the seed and the packages
+  // chosen are enough to rebuild it. Closing the tab clears it.
+  const SAVE_KEY = "plunder-campaign-v1";
+
+  function saveCampaign(name) {
+    const { mode, seed, packageHistory } = ctx.state;
+    try {
+      sessionStorage.setItem(SAVE_KEY, JSON.stringify({ mode, seed, packages: packageHistory, screen: name }));
+    } catch (e) {
+      /* storage blocked: the game still works, but a refresh starts over */
+    }
+  }
+
+  function clearCampaign() {
+    ctx.saved = null;
+    try { sessionStorage.removeItem(SAVE_KEY); } catch (e) { /* storage blocked */ }
+  }
+
+  // The saved campaign, or null when there is no finished year to return to.
+  function loadCampaign() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(SAVE_KEY));
+      const { mode, seed, packages } = saved;
+      const usable = Object.hasOwn(TREASURY_LABEL, mode) && typeof seed === "string" &&
+        packages.length > 0 && packages.length <= TURNS && packages.every(benefitPackageById);
+      return usable ? saved : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   const ctx = {
     state: null,
+    saved: loadCampaign(),
     goto,
+    clearCampaign,
+    resumeGame() {
+      const { mode, seed, packages, screen: name } = ctx.saved;
+      const s = ctx.state = freshState({ mode, seed });
+      for (const id of packages) {
+        prerollIntensity(s);
+        recordPackageChoice(s, id);
+        ctx.lastTurnSummary = { ...resolveTurn(s, benefitPackageById(id).spend), year: s.turn - 1 };
+      }
+      trackEvent("resume", "Resumed a campaign after a refresh");
+      if (s.finished) return goto("debrief", { resumed: true });
+      if (name === "recruit") return goto("recruit");
+      prerollIntensity(s);
+      goto("turn");
+    },
     startGame(opts) {
       ctx.state = freshState(opts);
       prerollIntensity(ctx.state);
@@ -40,10 +89,11 @@
     },
   };
 
-  function goto(name) {
+  function goto(name, { resumed = false } = {}) {
     screen.innerHTML = "";
     updateStatus();
-    if (name === "debrief" && ctx.state) {
+    if (name !== "intro") saveCampaign(name);
+    if (name === "debrief" && ctx.state && !resumed) {
       trackEvent(ctx.state.victory ? "complete-win" : "complete-loss",
         "Reached Year 10 recap");
     }

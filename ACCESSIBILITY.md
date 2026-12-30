@@ -61,7 +61,7 @@ Status values: **Supports** = meets the criterion · **Partially Supports** = me
 | 2.5.7 | Dragging Movements | AA | Not Applicable | The benefit-package radio controls require no dragging movement. |
 | 2.5.8 | Target Size (Minimum) | AA | Supports | Buttons and package-choice cards have padded, native radio targets; no range-input exception is relied upon. |
 | 3.2.6 | Consistent Help | A | Not Applicable | Single-page tool with no help/contact mechanism to keep consistent across pages. |
-| 3.3.7 | Redundant Entry | A | Supports | The previous year's package is preselected on the next turn, so students adjust a plan rather than recreate it. |
+| 3.3.7 | Redundant Entry | A | Supports | The previous year's package is preselected on the next turn, so students adjust a plan rather than recreate it. After a refresh, a button on the first screen continues the saved campaign. |
 | 3.3.8 | Accessible Authentication (Minimum) | AA | Not Applicable | No login or authentication; the debrief's results summary is generated for the student to copy, not entered. |
 | 3.3.9 | Accessible Authentication (Enhanced) | AAA | Not Applicable | No authentication. |
 | 4.1.1 | Parsing | — | *Removed in 2.2* | Removed from WCAG 2.2. Still evaluated above for WCAG 2.1 (Supports). |
