@@ -242,7 +242,7 @@
       if (b.tenure < 5) parts.push(`Year ${b.tenure}: ${b.count}`);
       else plus += b.count;
     }
-    if (plus > 0) parts.push(`Year 5+: ${plus}`);
+    if (plus > 0) parts.push(`Year 5+ (vested): ${plus}`);
     return parts.join(" · ") || "—";
   }
 

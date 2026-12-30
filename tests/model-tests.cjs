@@ -477,7 +477,7 @@ test('the yearly screen shows the forecast, the results so far and what each gro
     'So far All-Balanced force so far Soldiers lost 12.53% 7.00% Desertions 3.46% 2.00% Casualties 9.40% 5.00%',
     'want gold now. Headcount 200 Avg accrued pension 0.0 T Soldiers by year of service Year 1: 200 Veterans',
     // (10 x 0 + 6 x 2 + 3 x 4 + 1 x 6) / 20
-    'Want healers and pensions. Headcount 20 Avg accrued pension 1.5 T Soldiers by year of service Year 1: 10 · Year 4: 6 · Year 5+: 4 Conscripts');
+    'Want healers and pensions. Headcount 20 Avg accrued pension 1.5 T Soldiers by year of service Year 1: 10 · Year 4: 6 · Year 5+ (vested): 4 Conscripts');
   const card = page.find('label', 'Veteran Compact');
   assert.match(card.text, /Bonus Medium 200 Talents .* High 350 Talents .* Low 100 Talents .* High 350 Talents$/);
   assert.match(card.innerHTML, /\schecked\s/);
@@ -529,7 +529,7 @@ test('the results summary gives both verdicts, the figures behind them and a tak
   });
   assert.equal(page.find('#results-summary').value, `Campaign seed: ILIUM-1
 Military mission: Victory
-Loot: 1030 (target 1000) · Force: 650 (minimum 100)
+Loot: 1030 (target 1000) · Army: 650 (minimum 100)
 HR performance: Mixed
 Soldiers lost 13.10% (all-Balanced force 12.00%, higher rate)
 Desertions 3.50% (4.00%) · Casualties 10.25% (9.00%)
@@ -549,7 +549,9 @@ test('the ending and the key takeaway fit both verdicts', () => {
     [false, 11, 4, 9, 'Strong', 'lower rate', 'smaller share of your soldiers than the all-Balanced force. How could'],
     [false, 12, 3, 10, 'At benchmark', 'same rate', 'the same share', 'Which rate would you try to lower'],
     [false, 13, 5, 8, 'Mixed', 'higher rate', 'larger share', 'your casualty rate was lower', 'keep more soldiers from leaving'],
-    [false, 13, 5, 10, 'Needs improvement', 'higher rate', 'larger share', 'neither rate was lower', 'Which risk would you tackle first'],
+    [false, 13, 5, 10, 'Needs improvement', 'higher rate', 'larger share', 'both your desertion and casualty rates were higher', 'Which risk would you tackle first'],
+    [false, 13, 4, 10, 'Needs improvement', 'higher rate', 'larger share', 'Your casualty rate was higher and your desertion rate was the same.'],
+    [false, 13, 5, 9, 'Needs improvement', 'higher rate', 'larger share', 'Your desertion rate was higher and your casualty rate was the same.'],
   ]) {
     const page = recap({ victory, loot: victory ? 1000 : 989.6, hr: { lost, quits, losses, rating } });
     const takeaway = page.find('#results-summary').value.split('Key takeaway: ')[1];
@@ -567,24 +569,32 @@ test('the vesting note compares yearly desertions before and after vesting', () 
   const note = (before, after) => recap({
     vestingHistory: yearly(year => ({ preCliff: year === 1 ? before : 0, vested: year === 9 ? after : 0 })),
   }, yearly(() => 'veteran-compact')).text;
-  assert.match(note(94, 69), /watched it vest away You put 3.?150 Talents .* about 10 a year\. .* roughly 14 a year\./);
-  assert.match(note(90, 65), /cliff held .* 3.?150 Talents\. .* \(about 13 a year\) .* \(about 10 a year\)\./);
+  assert.match(note(94, 69), /kept soldiers until they vested Every package .* about 10 a year\. .* about 14 a year deserted\./);
+  assert.match(note(90, 65), /didn't jump when soldiers vested .* 3.?150 Talents\. .* \(about 13 a year\) .* \(about 10 a year\)\./);
 });
 
 test('the recruiting note names the group drawn most over all nine years', () => {
   // 61% for five years and 15% for four averages 40.6%. 62% makes it 41.1%. Another group leads at the end.
   for (const [[most, second, last], share, id, message] of [
     [['youth', 'veterans', 'conscripts'], 0.61, 'hazard-pay',
-      /recruited Myrmidons .* 41% .* immediate gold .* took 6.?300 of your Talents/],
+      /recruited Myrmidons, .* 41% .* You chose Hazard Pay \(9 years\)\. .* immediate gold/],
     [['veterans', 'conscripts', 'youth'], 0.62, 'veteran-compact',
-      /recruited Veterans .* 41% .* spent 3.?150 on field hospitals and 3.?150 on land grants/],
+      /recruited Veterans, .* 41% .* You chose Veteran Compact \(9 years\)\. /],
     [['conscripts', 'youth', 'veterans'], 0.62, 'families-first',
-      /recruited Conscripts .* 41%\. .* committed 4.?950 Talents to widows/],
+      /recruited Conscripts, .* 41% .* You chose Families First \(9 years\)\. /],
   ]) {
     const poolHistory = yearly(year => year <= 5
       ? { [most]: share, [second]: 0.9 - share, [last]: 0.1 } : { [most]: 0.15, [second]: 0.25, [last]: 0.6 });
     assert.match(recap({ poolHistory }, yearly(() => id)).text, message);
   }
+});
+
+test('the recruiting note lists each package with its years, most used first', () => {
+  const mix = pick => recap({}, yearly(pick)).text;
+  assert.match(mix(year => year <= 4 ? 'families-first' : 'hazard-pay'),
+    /You chose Hazard Pay \(5 years\) and Families First \(4 years\)\. /);
+  assert.match(mix(year => year === 1 ? 'hazard-pay' : year <= 3 ? 'families-first' : 'ready-force'),
+    /You chose Ready Force \(6 years\), Families First \(2 years\) and Hazard Pay \(1 year\)\. /);
 });
 
 test('the pay note checks bonuses and healers against the danger of each year', () => {
@@ -596,13 +606,13 @@ test('the pay note checks bonuses and healers against the danger of each year', 
     casualtyHistory: yearly(year => ({ youth: 4 * year, veterans: 5 * year, conscripts: 6 * year })),
   }, yearly(year => changes[year] ?? 'veteran-compact')).text;
   assert.match(note({ 2: 'ready-force', 4: 'ready-force', 8: 'ready-force' }),
-    /rose and fell with the danger .*\(Years 2, 4 and 8\).* produced 84 desertions and 210 casualties\. In quiet /);
+    /rose and fell with the danger You chose Ready Force in every .*\(Years 2, 4 and 8\).* produced 84 desertions and 210 casualties\. In quiet /);
   assert.match(note({}),
-    /In Years 2, 4 and 8, at Danger 3–4, .* less than 400 Talents on spot pay or healers\. Danger/);
+    /In Years 2, 4 and 8, at Danger 3–4, you chose Veteran Compact\. Ready Force puts more into both spot pay and healers\. Danger/);
   assert.match(note({ 1: 'hazard-pay', 2: 'ready-force', 4: 'hazard-pay', 8: 'ready-force', 9: 'ready-force' }),
-    /In Year 4, .* on healers\. In Years 1 and 9, at Danger 1, .* spot pay.* 84 desertions and 210 casualties/);
+    /In Year 4, .* you chose Hazard Pay\. Ready Force puts more into healers\. In Years 1 and 9, at Danger 1, you chose Hazard Pay and Ready Force\. Heavy spot pay.* 84 desertions and 210 casualties/);
   assert.match(note({}, 'low low med low med low low med low'),
-    /quieter campaign .* peak in Year 3 \(a pitched battle\)\. You saw 18 desertions and 45 casualties that year/);
+    /never reached Danger 3 .* peak in Year 3 \(a pitched battle\)\. You saw 18 desertions and 45 casualties that year/);
 });
 
 test('the year-by-year table and the four charts show the campaign that was played', () => {

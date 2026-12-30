@@ -57,7 +57,7 @@
     const cliffPanel = el("div", { class: "panel" });
     cliffPanel.innerHTML = `
       <h2>Concept I — The Vesting Cliff</h2>
-      <p>Your pension promise kept soldiers from leaving only until their own fifth year of service. Once they were vested, leaving no longer cost them the benefit, so desertions became more common.</p>
+      <p>Your pension promise gave soldiers a reason to stay only until their own fifth year of service. Once they were vested, leaving no longer cost them the benefit, so they had less reason to stay.</p>
       <canvas id="cliffChart" height="120" role="img" aria-label="Line chart of campaign years 5 through 9, when pensions begin to vest. It compares desertions among soldiers who have not yet vested with desertions among soldiers who have, alongside pension spending. The trend is described in the text above and below this chart. Exact values for all nine years are in the year-by-year table below."></canvas>
       <p class="event-line">Workers are less likely to quit while they still have an unvested benefit to lose. In your army that pull was strongest for veterans and conscripts, who value the land grant most. It ended for each soldier once that soldier's own benefit vested, whatever year of the war it was.</p>
     `;
@@ -170,11 +170,17 @@
     const desByYear = s.desertionHistory.map(d => d.youth + d.veterans + d.conscripts);
     const intensityNum = s.intensityHistory.map(i => ({ low: 1, med: 2, high: 3, siege: 4 }[i]));
 
-    const lever = { spot: 0, health: 0, survivor: 0, pension: 0 };
-    for (const x of s.spendHistory) {
-      lever.spot += x.spot; lever.health += x.health;
-      lever.survivor += x.survivor; lever.pension += x.pension;
-    }
+    const pensionTotal = s.spendHistory.reduce((n, x) => n + x.pension, 0);
+    const joined = list => list.length === 1 ? list[0] : `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`;
+    const packageName = i => benefitPackageById(s.packageHistory[i]).name;
+    // The student's packages in the given years, each named once.
+    const packagesIn = list => joined([...new Set(list.map(packageName))]);
+    // Every package the student chose, most used first: "Hazard Pay (5 years) and Families First (4 years)".
+    const packageYears = {};
+    s.packageHistory.forEach((_, i) => { packageYears[packageName(i)] = (packageYears[packageName(i)] || 0) + 1; });
+    const packageMix = joined(Object.entries(packageYears)
+      .sort((a, b) => b[1] - a[1])
+      .map(([name, n]) => `${name} (${n} ${n === 1 ? "year" : "years"})`));
 
     const items = [];
 
@@ -186,10 +192,10 @@
     const preAvg = preCliffTotal / TURNS;
     const postAvg = vestedTotal / vestedPossibleYears;
     const jump = postAvg > preAvg * 1.2 + 1;
-    if (lever.pension < 720) {
+    if (pensionTotal < 720) {
       items.push({
         title: "You never built a vesting cliff",
-        body: `Across nine years you committed only ${n0(lever.pension)} Talents to land grants — the one ` +
+        body: `Across nine years you committed only ${n0(pensionTotal)} Talents to land grants — the one ` +
           `benefit that vests on a ${VESTING_TENURE}-year service requirement. With almost no deferred, forfeitable ` +
           `compensation on the table, nothing locked your soldiers in: retention rode on same-year ` +
           `${cashWord} and the campaign's ordinary quit pressure. That can work, but you left the single most powerful long-term ` +
@@ -197,19 +203,18 @@
       });
     } else if (jump) {
       items.push({
-        title: "You bought lock-in, then watched it vest away",
-        body: `You put ${n0(lever.pension)} Talents into land grants, and the forfeiture risk did its job: ` +
-          `soldiers still short of their own ${VESTING_TENURE}-year mark deserted at about ${n0(preAvg)} a year. ` +
-          `Once individual soldiers crossed that mark, the handcuffs came off for them specifically — desertions ` +
-          `among your vested soldiers ran to roughly ${n0(postAvg)} a year. That is the vesting cliff: deferred ` +
-          `compensation suppresses quits only while it is still at risk, and it hits veterans and conscripts hardest ` +
-          `— they value the land grant most. Real plans smooth this with graded vesting, so retention doesn't fall ` +
-          `off a ledge the moment a worker crosses the line.`,
+        title: "Your land grants kept soldiers until they vested",
+        body: `Every package you chose included land grants, and the risk of losing them kept soldiers in the ranks. ` +
+          `Soldiers short of their own ${VESTING_TENURE}-year mark deserted at about ${n0(preAvg)} a year. ` +
+          `Among soldiers past that mark, about ${n0(postAvg)} a year deserted. This is the vesting cliff: ` +
+          `deferred pay discourages quitting only while a worker can still lose it. The effect is strongest for ` +
+          `veterans and conscripts, who value the land grant most. Many real plans use graded vesting, which phases ` +
+          `the benefit in so that workers do not all become free to leave at once.`,
       });
     } else {
       items.push({
-        title: "Your vesting cliff held — for now",
-        body: `You funded land grants with ${n0(lever.pension)} Talents. Desertions among vested soldiers ` +
+        title: "Desertions didn't jump when soldiers vested",
+        body: `You funded land grants with ${n0(pensionTotal)} Talents. Desertions among vested soldiers ` +
           `(about ${n0(postAvg)} a year) stayed close to desertions among soldiers still short of their own ` +
           `${VESTING_TENURE}-year mark (about ${n0(preAvg)} a year). Either strong spot compensation masked the ` +
           `cliff, or the war ended before much of your force fully vested. Try changing the package in Year 5 ` +
@@ -229,28 +234,24 @@
     const domName = cl[dom].name;
     const T2 = {
       youth: {
-        title: `Your menu recruited ${domName} — fast and cheap, but brittle`,
-        body: `${domName} made up about ${domPct}% of your recruit pool, the largest share. They are drawn by ` +
-          `immediate ${cashWord} — spot bonuses, which took ${n0(lever.spot)} of your Talents — and they come ` +
-          `cheap. But that is self-selection at work: the benefit menu doesn't just change incentives, it selects ` +
-          `who walks through the door. A spot-heavy menu buys you the youngest, most fragile cohort, who take ` +
-          `casualties hardest once the fighting turns serious.`,
+        title: `Your packages recruited ${domName}, who are cheap to attract but fragile in battle`,
+        body: `${domName} made up about ${domPct}% of your recruit pool, the largest share. You chose ${packageMix}. ` +
+          `Young soldiers respond most to immediate ${cashWord}, so packages heavy in spot pay attract them. ` +
+          `This is self-selection: a benefit menu changes the incentives of the soldiers you already have, and it ` +
+          `also changes who enlists. These recruits take the heaviest casualties when the fighting turns serious.`,
       },
       veterans: {
-        title: `Your menu recruited ${domName} — durable, but you paid for them`,
-        body: `${domName} were your largest cohort at about ${domPct}% of the pool. They sort toward healers and ` +
-          `pensions — you spent ${n0(lever.health)} on field hospitals and ${n0(lever.pension)} on land grants — ` +
-          `and they repay it with lower frailty and the strongest arms on the field. This is self-selection ` +
-          `running in your favor: a health-and-pension menu screens for exactly the experienced workers who value ` +
-          `those benefits most, and they are worth the premium.`,
+        title: `Your packages recruited ${domName}, who fight better and fall less often`,
+        body: `${domName} were your largest group, at about ${domPct}% of the pool. You chose ${packageMix}. ` +
+          `Experienced soldiers look for healers and land grants, so packages strong in both attract them. ` +
+          `They are less likely to fall in battle, and they fight better than the other groups. This is ` +
+          `self-selection working in your favor, because the benefits you offered appealed most to experienced soldiers.`,
       },
       conscripts: {
-        title: `Your menu recruited ${domName} — family-motivated levies`,
-        body: `${domName} dominated your pool at about ${domPct}%. They are drawn by survivor stipends — you ` +
-          `committed ${n0(lever.survivor)} Talents to widows and families back home — because what they value ` +
-          `is security for the people they left behind. The lesson of self-selection is that the benefit you ` +
-          `emphasize chooses your workforce for you: lead with family protection and you field citizen-levies, ` +
-          `not glory-hunting youth or seasoned veterans.`,
+        title: `Your packages recruited ${domName}, who enlist to protect their families`,
+        body: `${domName} were your largest group, at about ${domPct}% of the pool. You chose ${packageMix}. ` +
+          `These soldiers care most about security for their families, so survivor stipends attract them. ` +
+          `This is self-selection: the benefits you offer help decide who joins.`,
       },
     };
     items.push(T2[dom]);
@@ -259,10 +260,7 @@
     // Judge every year, not just the first peak: did pay and healers rise with
     // the danger (Ready Force levels at Danger 3–4), and did quiet years avoid
     // cash that only offsets danger?
-    const years = list => {
-      const n = list.map(i => i + 1);
-      return n.length === 1 ? `Year ${n[0]}` : `Years ${n.slice(0, -1).join(", ")} and ${n.at(-1)}`;
-    };
+    const years = list => `${list.length === 1 ? "Year" : "Years"} ${joined(list.map(i => i + 1))}`;
     const peakIdx = intensityNum.flatMap((n, i) => (n >= 3 ? [i] : []));
     const quietIdx = intensityNum.flatMap((n, i) => (n === 1 ? [i] : []));
     const underPeaks = peakIdx.filter(i => s.spendHistory[i].spot < 400 || s.spendHistory[i].health < 400);
@@ -275,19 +273,19 @@
     if (peakIdx.length && !underPeaks.length && !cashQuiet.length) {
       items.push({
         title: "Your pay rose and fell with the danger",
-        body: `In every Danger 3–4 year (${years(peakIdx)}) you spent at least 400 Talents each on spot pay ` +
-          `and healers. Those years produced ${n0(peakDes)} desertions and ${n0(peakCas)} casualties. ` +
-          `${quietIdx.length ? "In quiet years you skipped heavy cash, which only offsets danger. " : ""}` +
-          `That is a compensating differential: risky work commands extra pay, and it's worth paying when the risk is real.`,
+        body: `You chose Ready Force in every Danger 3–4 year (${years(peakIdx)}). ` +
+          `Those years produced ${n0(peakDes)} desertions and ${n0(peakCas)} casualties. ` +
+          `${quietIdx.length ? "In quiet years you chose packages with less spot pay, which only offsets danger. " : ""}` +
+          `Labor economics calls the extra pay for risky work a compensating differential, and it is worth paying when the risk is high.`,
       });
     } else if (peakIdx.length) {
       const parts = [];
       if (underPeaks.length) {
         const low = key => underPeaks.some(i => s.spendHistory[i][key] < 400);
-        const what = low("spot") && low("health") ? "spot pay or healers" : low("spot") ? "spot pay" : "healers";
-        parts.push(`In ${years(underPeaks)}, at Danger 3–4, you spent less than 400 Talents on ${what}.`);
+        const what = low("spot") && low("health") ? "both spot pay and healers" : low("spot") ? "spot pay" : "healers";
+        parts.push(`In ${years(underPeaks)}, at Danger 3–4, you chose ${packagesIn(underPeaks)}. Ready Force puts more into ${what}.`);
       }
-      if (cashQuiet.length) parts.push(`In ${years(cashQuiet)}, at Danger 1, you spent 400 or more on spot pay, which only offsets danger.`);
+      if (cashQuiet.length) parts.push(`In ${years(cashQuiet)}, at Danger 1, you chose ${packagesIn(cashQuiet)}. Heavy spot pay only offsets danger, so it buys little in a quiet year.`);
       items.push({
         title: "Your pay didn't track the danger",
         body: `${parts.join(" ")} Danger 3–4 years produced ${n0(peakDes)} desertions and ${n0(peakCas)} casualties. ` +
@@ -296,10 +294,10 @@
       });
     } else {
       items.push({
-        title: "A quieter campaign still carries risk",
+        title: "Your campaign never reached Danger 3",
         body: `Fighting first reached its peak in Year ${peakYear} (${intensityName}). ` +
           `You saw ${n0(desByYear[peakYear - 1])} desertions and ${n0(casByYear[peakYear - 1])} casualties that year. If danger rose, ` +
-          `how would you divide your budget between extra pay to retain workers and medical care to protect them?`,
+          `which package would you choose to keep workers from leaving and to protect them in battle?`,
       });
     }
 
@@ -320,9 +318,14 @@
     const [better, other, tied] = fewerQuits
       ? ["desertion", "casualty", s.hr.losses === s.goals.losses]
       : ["casualty", "desertion", s.hr.quits === s.goals.quits];
+    const larger = "you lost a larger share of your soldiers than the all-Balanced force";
+    const sameQuits = s.hr.quits === s.goals.quits, sameLosses = s.hr.losses === s.goals.losses;
+    const needsWork = sameQuits ? `${larger}. Your casualty rate was higher and your desertion rate was the same`
+      : sameLosses ? `${larger}. Your desertion rate was higher and your casualty rate was the same`
+      : `${larger}, and both your desertion and casualty rates were higher`;
     const review = s.hr.rating === "Mixed"
-      ? `you lost a larger share of your soldiers than the all-Balanced force, though your ${better} rate was lower`
-      : s.hr.rating === "Needs improvement" ? "you lost a larger share of your soldiers than the all-Balanced force, and neither rate was lower"
+      ? `${larger}, though your ${better} rate was lower`
+      : s.hr.rating === "Needs improvement" ? needsWork
       : s.hr.rating === "At benchmark" ? "you lost the same share of soldiers as the all-Balanced force"
       : fewerQuits && fewerLosses ? `${smaller} to both desertion and battle`
       : !fewerQuits && !fewerLosses ? smaller
@@ -348,7 +351,7 @@
     return [
       `Campaign seed: ${s.seed}`,
       `Military mission: ${s.victory ? "Victory" : "Defeat"}`,
-      `Loot: ${Math.round(s.loot)} (target ${s.goals.loot}) · Force: ${totalHeadcount(s)} (minimum ${MIN_FORCE})`,
+      `Loot: ${Math.round(s.loot)} (target ${s.goals.loot}) · Army: ${totalHeadcount(s)} (minimum ${MIN_FORCE})`,
       `HR performance: ${s.hr.rating}`,
       ...hrLines(s),
       `Key takeaway: ${keyTakeaway(s)}`,
@@ -498,7 +501,7 @@
     panel.innerHTML = `
       <details>
         <summary>View year-by-year data</summary>
-        <p>Spending is in Talents. Recruit pool shows each group's share of next year's applicants. On a narrow screen, scroll the table sideways.</p>
+        <p>Each package divides 1,000 Talents among the four benefits, and the table shows that split for the package you chose each year. Recruit pool shows each group's share of next year's applicants. On a narrow screen, scroll the table sideways.</p>
         <div class="table-scroll" role="region" tabindex="0" aria-labelledby="year-data-caption">
           <table class="year-data">
             <caption id="year-data-caption">Your campaign by year</caption>
@@ -516,7 +519,7 @@
                 <th scope="col">Desertions after vesting</th>
                 <th scope="col">Desertions, total</th>
                 <th scope="col">Casualties</th>
-                <th scope="col">Force at year end</th>
+                <th scope="col">Army at year end</th>
               </tr>
             </thead>
             <tbody></tbody>
